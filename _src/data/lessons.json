@@ -20,6 +20,11 @@
      "code": "\"%d times %d is %d\\n\", 6, 7, 6 * 7;",
      "note": "A string statement can take arguments after commas."
     }
+   ],
+   "cite": [
+    "hc-strings",
+    "hw-1",
+    "wl-hello"
    ]
   },
   {
@@ -37,6 +42,10 @@
      "code": "\"%d %d\\n\", 'A', 'A' + 1;",
      "note": "A character constant is a number."
     }
+   ],
+   "cite": [
+    "hc-types",
+    "hc-charconst"
    ]
   },
   {
@@ -44,7 +53,7 @@
    "title": "Functions",
    "body": [
     "A function is declared with its return type first: U0 for none. A function with no arguments can be called without parentheses, which is why a lone name like Greet; on a line runs it. Arguments can have default values, and a call can leave an argument out by keeping the comma.",
-    "Define a function before the line that calls it."
+    "This page's interpreter wants a function defined before the line that calls it."
    ],
    "blocks": [
     {
@@ -59,13 +68,17 @@
      "code": "I64 Volume(I64 w = 2, I64 h = 3, I64 d = 4)\n{\n  return w * h * d;\n}\n\"%d %d %d\\n\", Volume(), Volume(5), Volume(, , 10);",
      "note": "Volume(, , 10) skips the first two arguments and uses their defaults."
     }
+   ],
+   "cite": [
+    "hc-noparens",
+    "hc-defargs"
    ]
   },
   {
    "id": "flow",
    "title": "Loops and choices",
    "body": [
-    "The control statements are the ones from C: if and else, for, while, do while, switch with case and default, break and continue. A switch falls through from one case to the next unless you break."
+    "The control statements are mostly the ones from C: if and else, for, while, do while, switch with case and default, and break. A switch falls through from one case to the next unless you break. HolyC has no continue statement, and no question-colon operator; the documentation says to use goto where C would use continue."
    ],
    "blocks": [
     {
@@ -79,6 +92,11 @@
      "code": "I64 i;\nfor (i = 1; i <= 4; i++) {\n  switch (i) {\n    case 1: \"one \";\n    case 2: \"two \"; break;\n    case 3: \"three \"; break;\n    default: \"other \";\n  }\n}\n\"\\n\";",
      "note": "Case 1 has no break, so it falls through into case 2."
     }
+   ],
+   "cite": [
+    "hc-switch",
+    "hc-nocontinue",
+    "hc-noternary"
    ]
   },
   {
@@ -95,6 +113,9 @@
      "code": "I64 a[5] = {5, 3, 1, 4, 2};\nI64 i, j, t;\nfor (i = 0; i < 4; i++)\n  for (j = 0; j < 4 - i; j++)\n    if (a[j] > a[j + 1]) {\n      t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n    }\nfor (i = 0; i < 5; i++)\n  \"%d \", a[i];\n\"\\n\";",
      "note": "A bubble sort."
     }
+   ],
+   "cite": [
+    "gl-holyc"
    ]
   },
   {
@@ -108,6 +129,11 @@
      "code": "class Point\n{\n  I64 x;\n  I64 y;\n};\n\nPoint p;\np.x = 3;\np.y = 4;\n\"%d\\n\", p.x * p.x + p.y * p.y;",
      "note": "The squared distance of (3, 4) from the origin."
     }
+   ],
+   "cite": [
+    "gl-holyc",
+    "hc-onebase",
+    "hc-notypedef"
    ]
   },
   {
@@ -115,7 +141,8 @@
    "title": "Numbers wrap around",
    "body": [
     "A fixed-size integer has no room beyond its largest value: add one and it wraps to the smallest, with no error. This is what a 64-bit machine does, and HolyC does not hide it.",
-    "The same happens to a U8 at 255 and an I64 at 9,223,372,036,854,775,807."
+    "The same happens to a U8 at 255 and an I64 at 9,223,372,036,854,775,807.",
+    "TempleOS does its arithmetic in 64 bits and narrows a value when it is stored. The documentation's own example shows corner cases for narrow variables that this site's interpreter does not reproduce (see Corrections since 1.0), so treat these as the plain cases."
    ],
    "blocks": [
     {
@@ -127,9 +154,13 @@
      "note": "The largest I64, plus one, is the smallest."
     },
     {
-     "code": "I64 big = 300;\n\"%d %d\\n\", (U8)big, (I8)200;",
-     "note": "A cast to a smaller type keeps only the low bits."
+     "code": "I64 big = 300;\n\"%d %d\\n\", big(U8), 200(I8);",
+     "note": "A cast to a smaller type keeps only the low bits. In HolyC the cast is written after the value."
     }
+   ],
+   "cite": [
+    "hc-cast",
+    "hc-64bit"
    ]
   },
   {
@@ -145,7 +176,8 @@
     {
      "code": "I64 Fib(I64 n)\n{\n  if (n < 2) return n;\n  return Fib(n - 1) + Fib(n - 2);\n}\n\nI64 i;\nfor (i = 0; i < 15; i++)\n  \"%d \", Fib(i);\n\"\\n\";"
     }
-   ]
+   ],
+   "cite": []
   }
  ]
 }

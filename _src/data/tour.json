@@ -1,0 +1,331 @@
+{
+ "programs": [
+  {
+   "id": "nullcase",
+   "file": "Demo/NullCase.HC",
+   "title": "NullCase",
+   "area": "Language",
+   "show": [
+    "demo-nullcase"
+   ],
+   "run": "demo-nullcase",
+   "what": [
+    "A switch in which some cases have no number. The comment at the top says it: if there is no number for a case, it uses one plus the previous case number (lines 2 and 3).",
+    "So the cases are 0, 1, 2 and 3, then 10 (written out), then 11 (line 15: one plus the previous). The loop goes from 0 to 19, so six lines print and the other fourteen values match no case.",
+    "The last line, NullCase;, calls the function with no parentheses and no main(): a statement outside a function runs when the file is loaded."
+   ],
+   "cite": [
+    "hc-nullcase"
+   ]
+  },
+  {
+   "id": "subswitch",
+   "file": "Demo/SubSwitch.HC",
+   "title": "SubSwitch",
+   "area": "Language",
+   "show": [
+    "demo-subswitch"
+   ],
+   "run": "demo-subswitch",
+   "what": [
+    "A sub_switch. Cases 1, 3 and 5 sit between start: and end:. When one of them matches, the start section runs first (it prints \"[\"), then the case, then its break jumps to the end section (it prints \"] \") and that break leaves the switch.",
+    "So 1 prints [One], 3 prints [Three], 5 prints [Five], and the plain cases 0, 2 and 4 print without brackets. The char constant '\\n'; on line 18 is a statement that prints a newline.",
+    "The documentation prints this program's output at lines 145-146 of Doc/HolyC.DD, and this site's checker compares the interpreter's output with that line (scripts/check-holyc.js)."
+   ],
+   "cite": [
+    "hc-subswitch"
+   ]
+  },
+  {
+   "id": "subint",
+   "file": "Demo/SubIntAccess.HC",
+   "title": "SubIntAccess",
+   "area": "Language",
+   "show": [
+    "demo-subint"
+   ],
+   "run": "demo-subint",
+   "what": [
+    "An integer read in pieces. q is an I64; q.i16[2] is its third signed 16-bit piece, q.u8[5] its sixth byte, and q.i32[1].u8[2] the third byte of its second 32-bit half. Pieces are numbered from the low end.",
+    "The values printed follow from the byte layout: the bytes of 0xFEDCBA9876543210 from the low end are 10, 32, 54, 76, 98, BA, DC, FE. The signed 16-bit piece is negative, so it prints sign-extended.",
+    "The comment warns that byte access makes the compiler keep the variable in memory instead of a register. The file records no output, so the output shown here is this site's interpreter's, worked out by hand to agree; it is not a TempleOS run."
+   ],
+   "cite": [
+    "hc-subint"
+   ]
+  },
+  {
+   "id": "lastclass",
+   "file": "Demo/LastClass.HC",
+   "title": "LastClass",
+   "area": "Language",
+   "show": [
+    "demo-lastclass"
+   ],
+   "run": null,
+   "why": "It needs pointers to classes and system objects (Fs, Gs), and it waits for a key press.",
+   "what": [
+    "The default argument class_name=lastclass is filled in by the compiler with the class name of the argument before it, as a string (line 2). StructName(&a) therefore knows that &a points to a Student.",
+    "Two classes, Student and School, are declared with a variable each (the names after the closing braces on lines 11 and 17), and an I64 i. The same function names all three kinds of thing.",
+    "Lines 27-31 say the same keyword is used by the system's ClassRep and ClassRepD, which print a report of any object."
+   ],
+   "cite": [
+    "hc-lastclass"
+   ]
+  },
+  {
+   "id": "exceptions",
+   "file": "Demo/Exceptions.HC",
+   "title": "Exceptions",
+   "area": "Language",
+   "show": [
+    "demo-exceptions"
+   ],
+   "run": null,
+   "why": "It reads a yes or no from the keyboard (YorN), uses try, catch and throw, and reads Fs->except_ch.",
+   "what": [
+    "Four places can throw: D1 throws 'Point1' or 'Point2', D2 throws 'Point4', Demo throws 'Point3'. Each throw is a character constant of up to eight characters, as the language reference says.",
+    "D2's catch handles only 'Point1': it sets Fs->catch_except to TRUE, which ends the search for a handler (line 30). Any other exception falls through to the handler in Demo, which sets it for everything.",
+    "The warning in the first two lines is the author's: do not return out of a catch block."
+   ],
+   "cite": [
+    "hc-except"
+   ]
+  },
+  {
+   "id": "radix",
+   "file": "Demo/RadixSort.HC",
+   "title": "RadixSort",
+   "area": "Algorithms",
+   "show": [
+    "demo-radix"
+   ],
+   "run": null,
+   "why": "It uses pointers, linked lists, MemSet and random numbers.",
+   "what": [
+    "A radix sort of 16 random bytes. There are 256 buckets (RADIX), each a linked list. Sort pushes element i onto the list for its value (lines 49-50), and DumpOut walks the buckets from 0 to 255 printing each list, which is the sorted order.",
+    "Strings such as \"$$RED$$\\n\\nInput$$FG$$\\n\" show the dollar-escape in use: each $$ is a literal dollar, so the text printed contains a document command that switches colour.",
+    "The ChgLog records that the file was added on 10/28/16 (Doc/ChgLog.DD line 201)."
+   ],
+   "cite": [
+    "hc-dollar",
+    "log-radix"
+   ]
+  },
+  {
+   "id": "phone",
+   "file": "Demo/PhoneNumWords.HC",
+   "title": "PhoneNumWords",
+   "area": "Algorithms",
+   "show": [
+    "demo-phone"
+   ],
+   "run": null,
+   "why": "It reads the system's dictionary (acd.word_lst) and waits for input.",
+   "what": [
+    "Turns a phone number into words. char_map gives the keypad digit for each letter A to Z (line 1). For each dictionary word it builds the digit string and looks for it inside the number typed in, printing the number with the matching word in green.",
+    "It is C-like code with pointers, and two chained comparisons: '0'<=*num<='9' on line 15 and 'A'<=ch<='Z' on lines 25-26.",
+    "The program prints one line per match and ends each query with a newline character constant."
+   ],
+   "cite": [
+    "hc-chained"
+   ]
+  },
+  {
+   "id": "magic",
+   "file": "Demo/MagicPairs.HC",
+   "title": "MagicPairs",
+   "area": "Algorithms",
+   "show": [
+    "demo-magic-doc",
+    "demo-magic-cls",
+    "demo-magic-pow"
+   ],
+   "run": null,
+   "why": "375 lines, with pointers, allocation and multicore calls.",
+   "what": [
+    "The top comment is a small lecture: find pairs n1, n2 with SumFact(n1)-n1-1==n2 and SumFact(n2)-n2-1==n1, using the formula for a sum of factors from a prime factorisation, with two worked examples (48 and 75).",
+    "Line 54 uses the power operator in real code: N`(1/3.0) is the cube root of N.",
+    "The classes PowPrime and Prime hold the prime-power sums the formula needs."
+   ],
+   "cite": [
+    "hc-power"
+   ]
+  },
+  {
+   "id": "print",
+   "file": "Demo/Print.HC",
+   "title": "Print",
+   "area": "Language",
+   "show": [
+    "demo-print"
+   ],
+   "run": null,
+   "why": "It uses format codes (%h?d, %16h?n) that are not in this interpreter.",
+   "what": [
+    "The system's Print understands the usual printf codes and extra ones. The file gives examples of the extras: the h flag with a ? for automatic engineering suffixes, a comma flag, and a repeat count (the comments say \"Print 25 x's\").",
+    "Line 30, 'zzzz\\n';, is a character-constant statement: PutChars() takes up to 8 characters.",
+    "The documentation for the codes is Doc/Print.DD, named in the first comment."
+   ],
+   "cite": [
+    "hc-strings"
+   ]
+  },
+  {
+   "id": "fizz",
+   "file": "Demo/Asm/BuzzFizz.HC",
+   "title": "BuzzFizz",
+   "area": "Assembly",
+   "show": [
+    "demo-fizz",
+    "demo-fizz-out"
+   ],
+   "run": null,
+   "why": "It is x86 assembly inside an asm block.",
+   "what": [
+    "FizzBuzz written in assembly, called from HolyC with Call(_BUZZ_FIZZ). The numbers print in hexadecimal, FIZZ every 6th and BUZZ every 7th (lines 4 and 5), not every 3rd and 5th.",
+    "The assembly is in the same file as the HolyC; #define constants like RANGE_START are used in the assembly. The leading underscore on _BUZZ_FIZZ marks it as callable from HolyC, a convention Doc/Glossary.DD lines 255-256 state.",
+    "The file ends with a comment holding the disassembly and the program's output; the second excerpt is the start of that recorded output, as the author left it, not produced by this site."
+   ],
+   "cite": [
+    "gl-underscore"
+   ]
+  },
+  {
+   "id": "andnot",
+   "file": "Demo/Lectures/AndNotMod.HC",
+   "title": "AndNotMod",
+   "area": "Lectures",
+   "show": [
+    "demo-andnot",
+    "demo-andnot-out"
+   ],
+   "run": null,
+   "why": "It reads the CPU's cycle counter (GetTSC) and prints a hardware report.",
+   "what": [
+    "A lecture on why the author writes i&0x3FF instead of i%0x400. It times an empty loop for overhead, then 100 million remainders, then 100 million ANDs, using the CPU's cycle counter.",
+    "The comment at the end of the file records one run on his machine: about 26.85 cycles for the remainder and about -0.008 for the AND, which is below the loop's own overhead.",
+    "That output is the author's measurement on an 8-core 2.66 GHz machine, quoted from the file. This site did not measure it."
+   ],
+   "cite": []
+  },
+  {
+   "id": "palette",
+   "file": "Demo/Graphics/Palette.HC",
+   "title": "Palette",
+   "area": "Graphics",
+   "show": [
+    "demo-palette"
+   ],
+   "run": null,
+   "why": "It draws on the screen and waits for key presses.",
+   "what": [
+    "Prints the 16 colours by name, each on its own background, using the list named ST_COLORS (defined at Kernel/KDefine.HC lines 115-117), then replaces the palette with 16 greys and sets one entry by hand.",
+    "SettingsPush and SettingsPop save and restore the display settings so the demo leaves the screen as it found it.",
+    "The 16 names and their order are the ones this site's palette strip uses. scripts/check-source.py verifies the names and the colour values against the kernel and the palette table."
+   ],
+   "cite": [
+    "k-stcolors",
+    "k-colors",
+    "k-palette"
+   ]
+  },
+  {
+   "id": "lines",
+   "file": "Demo/Graphics/Lines.HC",
+   "title": "Lines",
+   "area": "Graphics",
+   "show": [
+    "demo-lines"
+   ],
+   "run": null,
+   "why": "It draws on the screen until a key is pressed.",
+   "what": [
+    "Two end points wander at random and a line is drawn between them every pass, changing colour every 1000 passes (lines 7-10), until a key is pressed (while (!ScanChar)).",
+    "Each end point has a velocity that changes by plus or minus one a step, clamped to +5 and -5 with ClampI64, and the points are clamped to the window.",
+    "Main; on the last line starts it. The comment on line 20 invites the reader to replace Sleep(1) with Yield or Sleep(0) and see what happens."
+   ],
+   "cite": []
+  },
+  {
+   "id": "lock",
+   "file": "Demo/MultiCore/Lock.HC",
+   "title": "Lock",
+   "area": "MultiCore",
+   "show": [
+    "demo-lock"
+   ],
+   "run": null,
+   "why": "It queues jobs on two cores and waits for them.",
+   "what": [
+    "Two cores each add 1 to the same global 0x1000000 times. In the first version the update is unprotected, so some updates are lost and the printed Actual count is lower than the Correct one. In the second, the lock prefix makes each increment atomic.",
+    "JobQue(&fn, arg, core, flags) gives a job to a core and JobResGet waits for its result; the multicore overview names these two functions.",
+    "The comment at the top states the rule: use lock only on read-modify-write statements, because it generates invalid instructions if misused. The language reference calls it a little shoddy."
+   ],
+   "cite": [
+    "hc-lock",
+    "mc-job"
+   ]
+  },
+  {
+   "id": "mpprint",
+   "file": "Demo/MultiCore/MPPrint.HC",
+   "title": "MPPrint",
+   "area": "MultiCore",
+   "show": [
+    "demo-mpprint"
+   ],
+   "run": null,
+   "why": "It needs several cores and a document window.",
+   "what": [
+    "500 small jobs are queued round-robin across all cores (i%mp_cnt). Each prints 'CPU n' twice into the document in its own colour, so the screen shows which core did what.",
+    "Sleep(500) gives the jobs half a second, and a final \"$$FG$$\\n\" resets the colour.",
+    "Only Core0 tasks can have windows, but other cores can help render them, as the multicore overview says; here the other cores write into the document the master owns."
+   ],
+   "cite": [
+    "mc-win",
+    "mc-job"
+   ]
+  },
+  {
+   "id": "ttt",
+   "file": "Demo/Games/TicTacToe.HC",
+   "title": "TicTacToe",
+   "area": "Games",
+   "show": [
+    "demo-ttt",
+    "demo-ttt-chain"
+   ],
+   "run": null,
+   "why": "It draws graphics and reads the mouse.",
+   "what": [
+    "The start of a game. board holds nine cells, and board_x and board_y give where each is drawn. DrawX draws two thick lines through a point; DrawO draws a circle. dc->thick=5 sets the pen width on the drawing context.",
+    "On line 50 the turn loop uses a chained comparison on the mouse position: !(100<=x<400) means the point is outside the board's span.",
+    "The whole file is 125 lines, for a complete two-player game."
+   ],
+   "cite": [
+    "hc-chained"
+   ]
+  },
+  {
+   "id": "keepaway",
+   "file": "Apps/KeepAway/KeepAway.HC",
+   "title": "KeepAway",
+   "area": "Apps",
+   "show": [
+    "demo-keepaway"
+   ],
+   "run": null,
+   "why": "The pictures in it are DolDoc sprites, and the game draws to the screen.",
+   "what": [
+    "A source file with pictures in it. $SP,\"<1>\",BI=1$ is a sprite command: the ball and the men are drawn inside the program text, which is what the features list means by graphics in source code and no resource files.",
+    "The comment says they were made with the sprite tools of Apps/GrModels and cut and pasted into the file.",
+    "The ChgLog records A.I. added to this game on 06/24/16 (Doc/ChgLog.DD line 350)."
+   ],
+   "cite": [
+    "ft-gfx-src",
+    "log-keepaway"
+   ]
+  }
+ ]
+}

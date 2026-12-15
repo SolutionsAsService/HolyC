@@ -1,130 +1,286 @@
 {
  "facts": [
   {
-   "id": "created",
-   "text": "TempleOS was created by Terry A. Davis, who wrote most of it largely on his own.",
-   "tier": "firm",
-   "note": "The sole-author claim and its scale are repeated in nearly every account.",
-   "about": "both"
+   "id": "os-what",
+   "about": "os",
+   "tier": "sourced",
+   "text": "TempleOS is a 64-bit, multi-core, non-preemptive multitasking, ring-0-only operating system with a single identity-mapped address map, written for recreational programming. Paging is almost not used.",
+   "cite": [
+    "wl-intro"
+   ],
+   "note": "This is the welcome document's own one-sentence description."
   },
   {
-   "id": "born",
+   "id": "os-64",
+   "about": "os",
+   "tier": "sourced",
+   "text": "It is 64-bit only and needs at least 512 Meg of RAM.",
+   "cite": [
+    "rm-64",
+    "rm-ram"
+   ]
+  },
+  {
+   "id": "os-author",
+   "about": "both",
+   "tier": "sourced",
+   "text": "Davis states that he wrote all of TempleOS, and that nothing in it comes from other sources as a layer or library. His own credits file also lists some outside pieces: a heap algorithm and a compression algorithm from earlier work, hired pixel art, and download scripts by another person.",
+   "cite": [
+    "cr-wrote",
+    "cr-heap",
+    "cr-art",
+    "cr-scripts"
+   ],
+   "note": "So \"largely on his own\" is closer to the files than \"entirely on his own\": he claims all of it and credits a few parts."
+  },
+  {
+   "id": "os-pd",
+   "about": "os",
+   "tier": "sourced",
+   "text": "It is released into the public domain, with all source included. The copy of the source this site keeps in source/ rests on that statement.",
+   "cite": [
+    "ch-free",
+    "ch-source",
+    "cr-wrote"
+   ]
+  },
+  {
+   "id": "os-display",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The display is 640 by 480 pixels with 16 colours. The charter says there will be no graphics acceleration and that the mode will not change.",
+   "cite": [
+    "ch-640",
+    "ft-vga",
+    "rq-hw"
+   ],
+   "note": "The charter gives Davis's reason: he writes that God said 640x480 16 colour graphics is a covenant."
+  },
+  {
+   "id": "os-ring0",
+   "about": "os",
+   "tier": "sourced",
+   "text": "Everything runs in ring 0, the highest CPU privilege, including user programs. No instruction or memory is off limits and there is no public or private protection.",
+   "cite": [
+    "ch-ring0",
+    "ch-access",
+    "ft-ring0"
+   ]
+  },
+  {
+   "id": "os-onemap",
+   "about": "os",
+   "tier": "sourced",
+   "text": "All tasks on all cores share one address map, and memory is identity-mapped: virtual addresses equal physical ones. Long mode needs paging, so page tables exist, but they are not used for protection. Since 2016 the lowest memory is also double-mapped by an uncached alias near the top of the address space, so \"identity-mapped everything\" is no longer quite the whole story in version 5.03.",
+   "cite": [
+    "ch-onemap",
+    "mo-paging",
+    "gl-single",
+    "mo-2016"
+   ],
+   "note": "Davis writes in the memory overview that the 2016 change meant he could no longer boast of the simplicity of identity mapping everything."
+  },
+  {
+   "id": "os-nonet",
+   "about": "os",
+   "tier": "sourced",
+   "text": "There is no networking, and the charter gives that as the reason malware is not an issue. There are also no passwords or encryption; files are compressed, not encrypted.",
+   "cite": [
+    "ch-nonet",
+    "ch-nopass",
+    "rq-unsupported"
+   ]
+  },
+  {
+   "id": "os-shell",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The command line is the compiler: statements typed at the prompt are compiled and run immediately, and a statement outside any function runs as soon as it is loaded.",
+   "cite": [
+    "cl-feed",
+    "gl-nomain"
+   ]
+  },
+  {
+   "id": "os-jit",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The compiler really compiles: it makes machine code, just in time at the prompt or ahead of time for the kernel and the compiler itself, and it does not interpret code.",
+   "cite": [
+    "ft-compiler",
+    "gl-jit",
+    "gl-passes"
+   ]
+  },
+  {
+   "id": "os-doldoc",
+   "about": "os",
+   "tier": "sourced",
+   "text": "Documents and source files use one format, DolDoc, in which text, links, colours and pictures sit together. A source file can contain a sprite, so there are no separate resource files.",
+   "cite": [
+    "ft-doc",
+    "ft-gfx-src",
+    "demo-keepaway"
+   ]
+  },
+  {
+   "id": "os-redsea",
+   "about": "os",
+   "tier": "sourced",
+   "text": "Its own file system, RedSea, is a simple 64-bit design with an allocation bitmap instead of a FAT table, fixed 64-byte directory entries and contiguous files; a name ending in .Z means the file is compressed. FAT32 is also supported.",
+   "cite": [
+    "rs-def",
+    "rs-entry",
+    "rs-z",
+    "ft-fs"
+   ]
+  },
+  {
+   "id": "os-tasks",
+   "about": "os",
+   "tier": "sourced",
+   "text": "There is no process or thread distinction, only tasks. The first task, Adam, is immortal and runs StartOS.HC at start-up; every core has an immortal executive task named Seth.",
+   "cite": [
+    "gl-task",
+    "gl-adam",
+    "gl-seth"
+   ]
+  },
+  {
+   "id": "os-multicore",
+   "about": "os",
+   "tier": "sourced",
+   "text": "Multicore is master and slave, not symmetric: Core0 is the master, jobs are handed to other cores explicitly, and only Core0 tasks can have windows.",
+   "cite": [
+    "mc-master",
+    "mc-win",
+    "mc-job"
+   ]
+  },
+  {
+   "id": "os-limit",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The charter sets a limit of 100,000 lines for the core system, not counting applications and demos, with code comments counting. It is a limit Davis set, not a measurement.",
+   "cite": [
+    "ch-limit",
+    "st-limit"
+   ],
+   "note": "The About page prints the line counts measured in source/."
+  },
+  {
+   "id": "os-font",
+   "about": "os",
+   "tier": "sourced",
+   "text": "There is one 8 by 8 fixed-width font, with no Unicode, only extended ASCII.",
+   "cite": [
+    "ch-font"
+   ]
+  },
+  {
+   "id": "os-sound",
+   "about": "os",
+   "tier": "sourced",
+   "text": "Sound is a single voice, using an 8-bit signed MIDI-like sample, played through the PC speaker.",
+   "cite": [
+    "ch-sound",
+    "ft-oracle"
+   ],
+   "note": "The charter's wording is that God said to use a single-voice 8-bit signed MIDI-like sample."
+  },
+  {
+   "id": "os-nomedia",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The charter rules out multimedia files: sounds and images are meant to be calculated in real time, not fetched from storage.",
+   "cite": [
+    "ch-nomedia"
+   ]
+  },
+  {
+   "id": "os-oracle",
+   "about": "os",
+   "tier": "sourced",
+   "text": "The system includes an oracle, used by pressing F7 for words or Shift-F7 for passages. Davis describes consulting it by reading a stopwatch for random numbers and then picking words.",
+   "cite": [
+    "ft-oracle",
+    "hs-oracle"
+   ],
+   "note": "What the oracle means to him is his belief, stated in his own words in the charter; the site only reports the mechanism."
+  },
+  {
+   "id": "os-names",
+   "about": "os",
+   "tier": "reported",
+   "text": "It was first called the J Operating System, then LoseThos, then SparrowOS, and renamed TempleOS around 2013.",
+   "note": "Not in any file kept here: the change log in source/ starts at version 4.07 in June 2016. The order of the names is well known; the years vary between accounts."
+  },
+  {
+   "id": "p-born",
+   "about": "person",
+   "tier": "reported",
    "text": "Terry Davis was born on 15 December 1969.",
-   "tier": "firm",
-   "note": "",
-   "about": "person"
+   "note": "A well-known date. No file in source/ gives it."
   },
   {
-   "id": "died",
+   "id": "p-died",
+   "about": "person",
+   "tier": "reported",
    "text": "Terry Davis died on 11 August 2018, aged 48.",
-   "tier": "firm",
-   "note": "",
-   "about": "person"
+   "note": "A well-known date, after the snapshot kept here. No file in source/ gives it."
   },
   {
-   "id": "trained",
-   "text": "Davis trained as an electrical engineer and worked as a programmer.",
-   "tier": "uncertain",
-   "note": "",
-   "about": "person"
+   "id": "p-edu",
+   "about": "person",
+   "tier": "sourced",
+   "text": "By his own account he held a bachelor's degree in Computer System Engineering and a master's in Electrical Engineering, both from Arizona State University, and worked as a software, hardware and mechanical engineer at Ticketmaster from 1990 to 1996.",
+   "cite": [
+    "ab-edu"
+   ],
+   "note": "His own statement, in the file he titled About Me. 1.0 said only that he trained as an electrical engineer."
   },
   {
-   "id": "belief",
-   "text": "Davis said that God told him to build TempleOS, and that it was God's temple.",
+   "id": "p-jobs",
+   "about": "person",
+   "tier": "sourced",
+   "text": "He also describes later engineering work: a company he started that built a milling machine, FPGA-based image processing equipment at Xytec, and printer-cartridge chips at Graphic Technologies.",
+   "cite": [
+    "ab-jobs",
+    "ab-jobs2"
+   ]
+  },
+  {
+   "id": "p-belief",
+   "about": "person",
+   "tier": "sourced",
+   "text": "He states that God told him to build TempleOS and that it is God's official temple. The documents give his reasons for the design in these terms.",
+   "cite": [
+    "ch-temple",
+    "ch-640",
+    "cr-god"
+   ],
+   "note": "These are his own words. The site reports them and does not argue with them."
+  },
+  {
+   "id": "p-illness",
+   "about": "person",
    "tier": "reported",
-   "note": "These are Davis's own words, and they shaped how he described the project.",
-   "about": "person"
-  },
-  {
-   "id": "illness",
    "text": "Davis lived with serious mental illness; reports describe schizophrenia.",
+   "note": "Not in source/. Accounts differ on its history and on how it relates to the project."
+  },
+  {
+   "id": "p-offensive",
+   "about": "person",
    "tier": "reported",
-   "note": "Accounts differ on its history and on how it relates to the project.",
-   "about": "person"
+   "text": "Some of his public statements in later years were offensive, including remarks about race. They are not repeated here.",
+   "note": "Not in source/. This site is about the software."
   },
   {
-   "id": "offensive",
-   "text": "Some of Davis's public statements in his later years were offensive, including remarks about race. They are documented elsewhere and are not repeated here.",
+   "id": "p-train",
+   "about": "person",
    "tier": "reported",
-   "note": "This site is about the software.",
-   "about": "person"
-  },
-  {
-   "id": "train",
-   "text": "Davis died after being struck by a train.",
-   "tier": "reported",
-   "note": "Reported widely; the details are not repeated here.",
-   "about": "person"
-  },
-  {
-   "id": "publicdomain",
-   "text": "TempleOS is a 64-bit operating system for PCs, released into the public domain.",
-   "tier": "firm",
-   "note": "",
-   "about": "os"
-  },
-  {
-   "id": "display",
-   "text": "Its display is fixed at 640 by 480 pixels with 16 colours.",
-   "tier": "firm",
-   "note": "Davis defended this choice as part of the design.",
-   "about": "os"
-  },
-  {
-   "id": "ring0",
-   "text": "Everything runs in one address space at the highest privilege level (ring 0), with no separation between the kernel and programs.",
-   "tier": "firm",
-   "note": "",
-   "about": "os"
-  },
-  {
-   "id": "holyc",
-   "text": "HolyC is both the programming language and the command-line shell, and the compiler is built into the system.",
-   "tier": "firm",
-   "note": "",
-   "about": "os"
-  },
-  {
-   "id": "nonet",
-   "text": "TempleOS has no network stack.",
-   "tier": "reported",
-   "note": "Often cited as a deliberate design choice.",
-   "about": "os"
-  },
-  {
-   "id": "names",
-   "text": "It was first called the J Operating System, then LoseThos, then SparrowOS, and renamed TempleOS in 2013.",
-   "tier": "reported",
-   "note": "The names and their order are well known; the exact years vary between accounts.",
-   "about": "os"
-  },
-  {
-   "id": "doldoc",
-   "text": "Its documents use a hypertext format called DolDoc, in which text, links and small pictures can sit inside source code.",
-   "tier": "reported",
-   "note": "",
-   "about": "os"
-  },
-  {
-   "id": "oracle",
-   "text": "The system includes a program called the Oracle (or Word of God) that picks random words, which Davis treated as messages.",
-   "tier": "reported",
-   "note": "",
-   "about": "os"
-  },
-  {
-   "id": "loc",
-   "text": "TempleOS is on the order of 100,000 lines of code.",
-   "tier": "uncertain",
-   "note": "A figure often quoted; sources differ.",
-   "about": "os"
-  },
-  {
-   "id": "sound",
-   "text": "The sound is limited to a single voice.",
-   "tier": "uncertain",
-   "note": "",
-   "about": "os"
+   "text": "He died after being struck by a train.",
+   "note": "Widely reported; the details are not repeated here."
   }
  ]
 }

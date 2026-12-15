@@ -1,5 +1,5 @@
 {
- "interpreter": "holyc-core.js (a subset of HolyC; not TempleOS)",
+ "interpreter": "holyc-core.js, strict mode (a subset of HolyC; not TempleOS)",
  "examples": {
   "15eed37064d6652e": {
    "out": "Hello, world!\n"
@@ -49,7 +49,7 @@
   "69365beb0883d3d9": {
    "out": "-9223372036854775808\n"
   },
-  "b4200c2655f132d2": {
+  "916da7fc3b8a9e3a": {
    "out": "44 -56\n"
   },
   "951df64617c9aac5": {
@@ -57,6 +57,120 @@
   },
   "41c184b1c77a0a55": {
    "out": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 \n"
+  },
+  "ccf2706f1a7c0a25": {
+   "out": "first\nfrom F\nlast\n"
+  },
+  "f7f813f003592cd7": {
+   "out": "Hello World!\nHolyC age 3\n[HolyC is 3]\n*\n"
+  },
+  "952184a2130240a9": {
+   "out": "434241\nABC\n"
+  },
+  "b055be9c1532260e": {
+   "out": "4 3 5\n"
+  },
+  "47b552eed6e9adc3": {
+   "out": "123456789ABCDEF0\n"
+  },
+  "81384c40bfe14e17": {
+   "out": "Teen-ager\n"
+  },
+  "408b159f2f203a3b": {
+   "out": "8\n12\n3\n"
+  },
+  "f5b6d3185d4d1477": {
+   "out": "1024 512\n"
+  },
+  "115c03423254f683": {
+   "out": "Zero\nOne\nTwo\nThree\nTen\nEleven\n"
+  },
+  "075f63570338b256": {
+   "out": "Zero [One] Two [Three] Four [Five] \n"
+  },
+  "e0d9b19cc4022017": {
+   "out": "q\t\t=FEDCBA9876543210\nq.i16[2]\t=FFFFFFFFFFFFBA98\nq.u8[5]\t\t=00000000000000BA\nq.i32[1].u8[2]\t=00000000000000DC\nq.i32[0].i8[1]\t=0000000000000032\n"
+  },
+  "1adac0f032755f40": {
+   "out": "24 60 60\n"
+  },
+  "f1506987a6c70765": {
+   "out": "44\n"
+  },
+  "b6d4d889d801f452": {
+   "out": "100\n"
+  },
+  "1cb839d588e67162": {
+   "out": "zero one two \n"
+  },
+  "6c78b82c183ff71b": {
+   "out": "Teen-ager\n"
+  },
+  "a5de36e58b7a6c4c": {
+   "out": "1024\n"
+  },
+  "c5c411b524c2d0ac": {
+   "out": "8\n"
+  },
+  "f93423593e27be42": {
+   "out": "1\n"
+  },
+  "b6f54b6619f58325": {
+   "out": "123456789ABCDEF0\n"
+  }
+ },
+ "c": {
+  "hello": {
+   "out": "Hello, world!\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "types": {
+   "out": "42 2.5 A\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "defargs": {
+   "out": "24 60 60\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "noparens": {
+   "out": "Hello from Greet\nHello from Greet\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "class": {
+   "out": "25\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "cast": {
+   "out": "44\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "ternary": {
+   "out": "100\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "nullcase": {
+   "out": "zero one two \n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "chained": {
+   "out": "Teen-ager\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "power": {
+   "out": "1024\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "prec-shift": {
+   "out": "10\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "prec-and": {
+   "out": "0\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "subint": {
+   "out": "123456789ABCDEF0\n",
+   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
   }
  }
 }

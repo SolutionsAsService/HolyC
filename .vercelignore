@@ -1,0 +1,10 @@
+# Only site/ is served. Entries are anchored at the repository root.
+/_src/
+/scripts/
+/source/
+/panel/
+/shots/
+/DESIGN-LOG.md
+/README.md
+/LICENSE
+/fluid.json

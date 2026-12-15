@@ -6,7 +6,7 @@
 // formatting against a real compiler. Programs the interpreter must refuse are checked for a clear error message.
 // This verifies the interpreter against C semantics; it does not (and cannot here) verify it against TempleOS.
 const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process");
-const HC = require(path.join(__dirname, "..", "holyc-core.js"));
+const HC = require(path.join(__dirname, "..", "_src", "assets", "holyc-core.js"));
 
 const C_HEAD = "#include <stdio.h>\n#include <stdint.h>\n#include <math.h>\n#include <string.h>\ntypedef long long I64; typedef unsigned char U8; typedef double F64;\n";
 const cases = [
@@ -85,6 +85,56 @@ refuse.forEach(([src, frag]) => {
 });
 // output is kept when a program fails part-way, and errors carry a line number
 const part = HC.run('"first\\n";\n"second\\n";\nI64 x = 1 / 0;'); if (part.ok || part.out !== "first\nsecond\n" || part.line !== 3) { bad++; console.log("FAIL: partial output / line number", JSON.stringify(part)); }
+// strict mode (what the site uses for lessons, the playground and the real-code tour): the documented behaviour of HolyC
+// that differs from C. Each expectation below is taken from a TempleOS file in source/, named in the case.
+{
+  const SRC = path.join(__dirname, "..", "source", "tree");
+  const read = (f) => fs.readFileSync(path.join(SRC, f), "latin1");
+  const S = (src) => HC.run(src, { strict: true });
+  const strictCases = [
+    // Doc/HolyC.DD:27-33 default args need not be at the end; Test(,3) skips the first
+    ["Doc/HolyC.DD:27-33 skipped default argument", 'U0 Test(I64 i=4,I64 j,I64 k=5)\n{\n  Print("%X %X %X\\n",i,j,k);\n}\nTest(,3);', "4 3 5\n"],
+    // Doc/HolyC.DD:104-107 chained comparison
+    ["Doc/HolyC.DD:104-107 chained comparison", 'I64 age=15; if (13<=age<20) "Teen-ager\\n"; age=30; if (13<=age<20) "no\\n";', "Teen-ager\n"],
+    // Compiler/CompilerA.HH:339-356: shifts bind tighter than * and +; & tighter than +
+    ["Compiler/CompilerA.HH:339-356 shift binds tighter than +", '"%d\\n", 2 + 3 << 1;', "8\n"],
+    ["Compiler/CompilerA.HH:339-356 & binds tighter than +", '"%d\\n", 1 + 6 & 3;', "3\n"],
+    ["Compiler/CompilerA.HH:339-356 & binds tighter than ==", '"%d\\n", 4 & 4 == 4;', "1\n"],
+    ["Doc/HolyC.DD:57 and Demo/AcctExample/TOS/TOSCfg.HC:8 a cast is written after the value", 'I64 big=300; "%d %d\\n", big(U8), 200(I8);', "44 -56\n"],
+    ["Doc/HolyC.DD:190 the power operator", '"%d %d\\n", 2`10, 2`3`2;', "1024 512\n"],
+    ["Doc/HolyC.DD:63-75 sub-int access", 'I64 i=0x123456780000DEF0; i.u16[1]=0x9ABC; "%X\\n", i;', "123456789ABCDEF0\n"],
+    ["Doc/HolyC.DD:173 a char constant holds several characters (first char is the low byte)", '"%X\\n", \'ABC\'; \'ABC\\n\';', "434241\nABC\n"],
+  ];
+  strictCases.forEach(([name, src, want]) => { const r = S(src); if (!r.ok || r.out !== want) { bad++; console.log("FAIL strict", name, "=>", r.ok ? JSON.stringify(r.out) : r.error); } });
+  [["a prefix cast is not HolyC (Doc/HolyC.DD:57)", 'I64 big=300; "%d\\n", (U8)big;', "written after the value"], ["HolyC has no ?: (Doc/HolyC.DD:192)", '"%d\\n", 1 ? 2 : 3;', "question-colon"], ["HolyC has no continue (Doc/HolyC.DD:234)", 'I64 i; for (i=0;i<3;i++) { continue; }', "no continue"]].forEach(([name, src, frag]) => {
+    const r = S(src); if (r.ok || r.error.indexOf(frag) < 0) { bad++; console.log("FAIL strict should refuse:", name, "=>", r.ok ? "ran" : r.error); }
+    const lenient = HC.run(src); if (!lenient.ok) { bad++; console.log("FAIL lenient mode should still accept:", name, "=>", lenient.error); }
+  });
+  // the two switch demos run unchanged, and the sub_switch demo prints what Doc/HolyC.DD:145-146 says it prints
+  const sub = S(read("Demo/SubSwitch.HC")), docOut = (read("Doc/HolyC.DD").split("\n")[145] || "").replace(/\$[^$]*\$/g, "").replace(/^>/, "").trim();
+  if (!sub.ok || sub.out.trim() !== docOut || docOut !== "Zero [One] Two [Three] Four [Five]") { bad++; console.log("FAIL Demo/SubSwitch.HC: got", JSON.stringify(sub.out), "doc says", JSON.stringify(docOut)); }
+  const nc = S(read("Demo/NullCase.HC")); if (!nc.ok || nc.out !== "Zero\nOne\nTwo\nThree\nTen\nEleven\n") { bad++; console.log("FAIL Demo/NullCase.HC:", nc.ok ? JSON.stringify(nc.out) : nc.error); }
+  const sia = S(read("Demo/SubIntAccess.HC")); if (!sia.ok || !/q\.u8\[5\]\t\t=00000000000000BA\n/.test(sia.out)) { bad++; console.log("FAIL Demo/SubIntAccess.HC:", sia.ok ? JSON.stringify(sia.out) : sia.error); }
+  console.log("strict mode: " + (strictCases.length + 3 + 3) + " documented-behaviour checks run");
+}
+// HolyC versus C: every pair on the site's comparison page (_src/data/vsc.json). The C is compiled with gcc and run; the HolyC
+// is run in strict mode. A pair marked "same" must print the same text, a pair marked otherwise must print different text.
+{
+  const pairs = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "_src", "data", "vsc.json"), "utf8")).pairs;
+  if (!gcc) console.log("skip (no gcc): the HolyC versus C pairs");
+  else pairs.forEach((pr, i) => {
+    const r = HC.run(pr.hc, { strict: true });
+    if (!r.ok) { bad++; console.log("FAIL pair", pr.id, "HolyC did not run:", r.error); return; }
+    const body = pr.cmain !== undefined ? pr.c + "\nint main(void){ " + pr.cmain + " return 0; }\n" : "int main(void){ " + pr.c + " return 0; }\n";
+    const f = path.join(tmp, "p" + i + ".c"), exe = path.join(tmp, "p" + i);
+    fs.writeFileSync(f, C_HEAD + body);
+    let want;
+    try { cp.execSync("gcc -O0 -w -o " + exe + " " + f + " -lm", { stdio: "pipe" }); want = cp.execSync(exe, { encoding: "utf8" }); }
+    catch (e) { bad++; console.log("FAIL pair", pr.id, "the C did not compile or run:", String(e.stderr || e.message).slice(0, 200)); return; }
+    if (pr.same ? r.out !== want : r.out === want) { bad++; console.log("FAIL pair", pr.id, "HolyC", JSON.stringify(r.out), "C", JSON.stringify(want), pr.same ? "(should be equal)" : "(should differ)"); }
+  });
+  console.log("HolyC versus C: " + pairs.length + " pairs checked against gcc");
+}
 // fuzz: run() must return, never throw, and never hang, for random and mutated programs
 { let seed = 12345; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
   const alphabet = ' \n"%d;{}()[]=+-*/<>!&|^~?:,.#\'abcXYZ_019$@\\';

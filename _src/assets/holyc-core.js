@@ -11,12 +11,14 @@
 
   var TYPES = { U0: { k: "void" }, Bool: { k: "i", b: 8, s: false }, I8: { k: "i", b: 8, s: true }, U8: { k: "i", b: 8, s: false }, I16: { k: "i", b: 16, s: true }, U16: { k: "i", b: 16, s: false },
     I32: { k: "i", b: 32, s: true }, U32: { k: "i", b: 32, s: false }, I64: { k: "i", b: 64, s: true }, U64: { k: "i", b: 64, s: false }, F64: { k: "f" } };
+  // sub-integer access (Doc/HolyC.DD lines 61-75): an I64 or U64 can be read as arrays of smaller ints
+  var SUB = { i8: { b: 8, s: true }, u8: { b: 8, s: false }, i16: { b: 16, s: true }, u16: { b: 16, s: false }, i32: { b: 32, s: true }, u32: { b: 32, s: false }, i64: { b: 64, s: true }, u64: { b: 64, s: false } };
   var STEP_LIMIT = 3000000, OUT_LIMIT = 8000, DEPTH_LIMIT = 400, CELL_LIMIT = 1000000;
 
   // ---- lexer -----------------------------------------------------------------------------------------------------
   function lex(src) {
     var toks = [], i = 0, n = src.length, line = 1;
-    var ops3 = ["<<=", ">>="], ops2 = ["==", "!=", "<=", ">=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "->"];
+    var ops3 = ["<<=", ">>=", "..."], ops2 = ["^^", "==", "!=", "<=", ">=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "->"];
     while (i < n) {
       var c = src[i];
       if (c === "\n") { line++; i++; continue; }
@@ -49,11 +51,12 @@
         var body = "", k = i + 1;
         while (k < n && src[k] !== "'") { if (src[k] === "\\") { var dd = src[k + 1]; var mp = { n: "\n", t: "\t", "\\": "\\", "'": "'", "0": "\0", '"': '"' }; if (!(dd in mp)) throw new HCError("Unsupported escape in a character constant.", line); body += mp[dd]; k += 2; } else { body += src[k]; k++; } }
         if (k >= n) throw new HCError("A character constant is never closed.", line);
-        if (body.length !== 1) throw new HCError("Only one-character constants are supported here.", line);
-        toks.push({ t: "num", v: BigInt(body.charCodeAt(0)), line: line }); i = k + 1; continue;
+        if (body.length < 1 || body.length > 8) throw new HCError("A character constant holds one to eight characters.", line);
+        var cv = 0n; for (var bi = body.length - 1; bi >= 0; bi--) cv = (cv << 8n) | BigInt(body.charCodeAt(bi) & 255);
+        toks.push({ t: "num", v: cv, ch: body.length, line: line }); i = k + 1; continue;
       }
       var op = ops3.indexOf(src.substr(i, 3)) > -1 ? src.substr(i, 3) : (ops2.indexOf(src.substr(i, 2)) > -1 ? src.substr(i, 2) : c);
-      if ("+-*/%<>=!&|^~?:;,.(){}[]".indexOf(op[0]) < 0) throw new HCError("Unexpected character " + JSON.stringify(c) + ".", line);
+      if ("+-*/%<>=!&|^~?:;,.(){}[]`".indexOf(op[0]) < 0) throw new HCError("Unexpected character " + JSON.stringify(c) + ".", line);
       toks.push({ t: "op", v: op, line: line }); i += op.length;
     }
     toks.push({ t: "eof", v: "", line: line });
@@ -61,7 +64,7 @@
   }
 
   // ---- parser ----------------------------------------------------------------------------------------------------
-  function parse(src) {
+  function parse(src, strict) {
     var toks = lex(src), p = 0, classes = {};
     var peek = function (o) { return toks[p + (o || 0)]; };
     var isOp = function (v, o) { var t = peek(o); return t.t === "op" && t.v === v; };
@@ -143,10 +146,12 @@
       var t = peek();
       if (t.t === "id" && Object.prototype.hasOwnProperty.call(C_TYPES, t.v) && (peek(1).t === "id" || isOp("*", 1))) fail("HolyC has no '" + t.v + "' type; use " + C_TYPES[t.v] + ". (The integer types are I8 to I64 and U8 to U64.)", t);
       if (t.t === "pp") return parseItem();
+      if (t.t === "num" && t.ch && isOp(";", 1)) { next(); next(); return { k: "putchars", v: t.v, line: t.line }; }
       if (t.t === "op" && t.v === "{") return parseBlock();
       if (t.t === "op" && t.v === ";") { next(); return { k: "empty", line: t.line }; }
       if (t.t === "str") {
         next(); var args = [];
+        if (t.v === "" && !isOp(",") && !isOp(";")) args.push(parseAssign());
         while (isOp(",")) { next(); args.push(parseAssign()); }
         expect(";"); return { k: "print", fmt: t.v, args: args, line: t.line };
       }
@@ -162,19 +167,35 @@
           return { k: "for", init: init, cond: cond, step: step, body: parseStmt(), line: t.line };
         }
         if (t.v === "switch") {
-          next(); expect("("); var sv = parseExpr(); expect(")"); expect("{"); var cases = [];
+          next(); var bracket = false; if (isOp("[")) { next(); expect("]"); bracket = true; }
+          expect("("); var sv = parseExpr(); expect(")"); expect("{"); var cases = [], groups = [], curG = null, pending = null;
           while (!isOp("}")) {
             var cur;
-            if (isId("case")) { next(); var lab = parseTernary(); expect(":"); cur = { label: lab, body: [] }; }
-            else if (isId("default")) { next(); expect(":"); cur = { label: null, body: [] }; }
+            if (isId("start") && isOp(":", 1)) {
+              next(); next(); curG = { front: [], end: [] }; groups.push(curG); pending = curG.front;
+              while (!isOp("}") && !isId("case") && !isId("default") && !isId("end")) pending.push(parseStmt());
+              continue;
+            }
+            if (isId("end") && isOp(":", 1)) {
+              if (!curG) fail("'end:' without a 'start:'.");
+              next(); next(); var ep = curG.end;
+              while (!isOp("}") && !isId("case") && !isId("default") && !isId("start")) ep.push(parseStmt());
+              curG = null; continue;
+            }
+            if (isId("case")) {
+              next();
+              if (isOp(":")) { next(); cur = { label: { k: "nullcase" }, body: [], g: curG }; }
+              else { var lab = parseTernary(); if (isOp("...")) { next(); var hi = parseTernary(); lab = { k: "range", lo: lab, hi: hi }; } expect(":"); cur = { label: lab, body: [], g: curG }; }
+            }
+            else if (isId("default")) { next(); expect(":"); cur = { label: null, body: [], g: curG }; }
             else fail("Expected 'case' or 'default'.");
-            while (!isOp("}") && !isId("case") && !isId("default")) cur.body.push(parseStmt());
+            while (!isOp("}") && !isId("case") && !isId("default") && !(isId("start") && isOp(":", 1)) && !(isId("end") && isOp(":", 1))) cur.body.push(parseStmt());
             cases.push(cur);
           }
           next(); return { k: "switch", v: sv, cases: cases, line: t.line };
         }
         if (t.v === "break") { next(); expect(";"); return { k: "break", line: t.line }; }
-        if (t.v === "continue") { next(); expect(";"); return { k: "continue", line: t.line }; }
+        if (t.v === "continue") { if (strict) fail("HolyC has no continue statement (Doc/HolyC.DD line 234 says to use goto).", t); next(); expect(";"); return { k: "continue", line: t.line }; }
         if (t.v === "return") { next(); var rv = null; if (!isOp(";")) rv = parseExpr(); expect(";"); return { k: "return", e: rv, line: t.line }; }
         if (t.v === "goto" || t.v === "try" || t.v === "lock" || t.v === "asm") fail("'" + t.v + "' is not supported by this subset.", t);
         if (isTypeName(t) && !isOp("(", 1)) return parseDecl();
@@ -190,11 +211,26 @@
       if (t.t === "op" && /^(=|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<=|>>=)$/.test(t.v)) { next(); var r = parseAssign(); return { k: "assign", op: t.v, l: l, r: r, line: t.line }; }
       return l;
     }
-    function parseTernary() { var c = parseBin(0); if (isOp("?")) { var t = next(); var a = parseAssign(); expect(":"); var b = parseAssign(); return { k: "cond", c: c, a: a, b: b, line: t.line }; } return c; }
-    var LEVELS = [["||"], ["&&"], ["|"], ["^"], ["&"], ["==", "!="], ["<", ">", "<=", ">="], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
+    function parseTernary() { var c = parseBin(0); if (isOp("?")) { var t = next(); if (strict) fail("HolyC has no question-colon operator (Doc/HolyC.DD line 192).", t); var a = parseAssign(); expect(":"); var b = parseAssign(); return { k: "cond", c: c, a: a, b: b, line: t.line }; } return c; }
+    var LEVELS_C = [["||"], ["&&"], ["|"], ["^"], ["&"], ["==", "!="], ["<", ">", "<=", ">="], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
+    // TempleOS's own order, loosest first (Compiler/CompilerA.HH lines 339-356, Compiler/CInit.HC from line 286): the
+    // power operator and the shifts bind tightest, then * / %, then & ^ | (each its own level, all tighter than + and -).
+    var LEVELS_H = [["||"], ["^^"], ["&&"], ["==", "!="], ["<", ">", "<=", ">="], ["+", "-"], ["|"], ["^"], ["&"], ["*", "/", "%"], ["`", "<<", ">>"]];
+    var LEVELS = strict ? LEVELS_H : LEVELS_C;
     function parseBin(lv) {
       if (lv >= LEVELS.length) return parseUnary();
       var l = parseBin(lv + 1);
+      if (strict && LEVELS[lv][0] === "<") {
+        var ops = [], operands = [l];
+        while (peek().t === "op" && LEVELS[lv].indexOf(peek().v) > -1) { ops.push(next()); operands.push(parseBin(lv + 1)); }
+        if (ops.length === 0) return l;
+        if (ops.length === 1) return { k: "bin", op: ops[0].v, l: operands[0], r: operands[1], line: ops[0].line };
+        return { k: "chain", ops: ops.map(function (o) { return o.v; }), operands: operands, line: ops[0].line };
+      }
+      if (strict && LEVELS[lv][0] === "`") {
+        while (peek().t === "op" && LEVELS[lv].indexOf(peek().v) > -1) { var o3 = next(); var r3 = o3.v === "`" ? parseBin(lv) : parseBin(lv + 1); l = { k: "bin", op: o3.v, l: l, r: r3, line: o3.line }; if (o3.v === "`") break; }
+        return l;
+      }
       while (peek().t === "op" && LEVELS[lv].indexOf(peek().v) > -1) { var o = next(); var r = parseBin(lv + 1); l = { k: "bin", op: o.v, l: l, r: r, line: o.line }; }
       return l;
     }
@@ -203,13 +239,18 @@
       if (t.t === "op" && (t.v === "!" || t.v === "~" || t.v === "-" || t.v === "+")) { next(); return { k: "un", op: t.v, e: parseUnary(), line: t.line }; }
       if (t.t === "op" && (t.v === "++" || t.v === "--")) { next(); return { k: "pre", op: t.v, e: parseUnary(), line: t.line }; }
       if (t.t === "op" && (t.v === "&" || t.v === "*")) fail("Pointers and the address-of operator are not supported by this subset.", t);
-      if (t.t === "op" && t.v === "(" && isTypeName(peek(1)) && !isOp("*", 2) ) { var save = p; next(); var ty = parseType(); if (isOp(")")) { next(); return { k: "cast", ty: ty, e: parseUnary(), line: t.line }; } p = save; }
+      if (t.t === "op" && t.v === "(" && isTypeName(peek(1)) && !isOp("*", 2) ) { if (strict) fail("HolyC casts are written after the value: write x(U8), not (U8)x (Doc/HolyC.DD line 57, Doc/Charter.DD line 36).", t); var save = p; next(); var ty = parseType(); if (isOp(")")) { next(); return { k: "cast", ty: ty, e: parseUnary(), line: t.line }; } p = save; }
       return parsePostfix();
     }
     function parsePostfix() {
       var e = parsePrimary();
       for (;;) {
         var t = peek();
+        if (t.t === "op" && t.v === "(" && isTypeName(peek(1))) {
+          var sv0 = p; next(); var cty = parseType();
+          if (isOp(")")) { next(); e = { k: "cast", ty: cty, e: e, line: t.line }; continue; }
+          p = sv0;
+        }
         if (t.t === "op" && t.v === "(") {
           next(); var args = [];
           if (!isOp(")")) { for (;;) { if (isOp(",")) { args.push(null); next(); continue; } args.push(parseAssign()); if (isOp(",")) { next(); if (isOp(")")) args.push(null); continue; } break; } }
@@ -290,7 +331,8 @@
     return out;
   }
 
-  function run(src) {
+  function run(src, opts) {
+    var strict = !!(opts && opts.strict);
     var out = "", steps = 0, depth = 0;
     var globals = Object.create(null), funcs = Object.create(null), classes = Object.create(null), defines = Object.create(null);
     var BRK = { k: "break" }, CNT = { k: "continue" }, cells = 0;
@@ -350,6 +392,15 @@
         }
         case "cast": { return convert(e.ty, evalExpr(e.e, sc), e.line); }
         case "bin": return binary(e, sc);
+        case "chain": {
+          var prev = evalExpr(e.operands[0], sc);
+          for (var ci = 0; ci < e.ops.length; ci++) {
+            var nxt = evalExpr(e.operands[ci + 1], sc);
+            if (!truthy(binary({ k: "bin", op: e.ops[ci], l: { k: "num", v: prev, line: e.line }, r: { k: "num", v: nxt, line: e.line }, line: e.line }, sc))) return 0n;
+            prev = nxt;
+          }
+          return 1n;
+        }
         case "cond": return truthy(evalExpr(e.c, sc)) ? evalExpr(e.a, sc) : evalExpr(e.b, sc);
         case "assign": return assign(e, sc);
         case "pre": case "post": {
@@ -362,11 +413,13 @@
           var base = evalExpr(e.e, sc), ix = evalExpr(e.i, sc);
           if (!isInt(ix)) throw new HCError("An index must be an integer.", e.line);
           if (typeof base === "string") { var k = Number(ix); if (k < 0 || k > base.length) throw new HCError("Index " + k + " is outside the string.", e.line); return k === base.length ? 0n : BigInt(base.charCodeAt(k)); }
+          if (base && base.sub) { var q = Number(ix), cnt = 64 / base.sub.b; if (q < 0 || q >= cnt) throw new HCError("Index " + q + " is outside the " + cnt + " elements of that view.", e.line); var piece = BigInt.asUintN(base.sub.b, base.v >> BigInt(q * base.sub.b)); return base.sub.s ? BigInt.asIntN(base.sub.b, piece) : piece; }
           if (base && base.arr) { var j = Number(ix); if (j < 0 || j >= base.arr.length) throw new HCError("Index " + j + " is outside the array (size " + base.arr.length + ").", e.line); return base.arr[j]; }
           throw new HCError("That cannot be indexed.", e.line);
         }
         case "member": {
           var o = evalExpr(e.e, sc);
+          if (typeof o === "bigint" && Object.prototype.hasOwnProperty.call(SUB, e.name)) return { sub: SUB[e.name], v: o };
           if (!o || !o.f) throw new HCError("That has no members.", e.line);
           if (!(e.name in o.f)) throw new HCError("Class " + o.cls + " has no member '" + e.name + "'.", e.line);
           return o.f[e.name];
@@ -379,7 +432,13 @@
     function binary(e, sc) {
       if (e.op === "&&") { var l1 = evalExpr(e.l, sc); return truthy(l1) && truthy(evalExpr(e.r, sc)) ? 1n : 0n; }
       if (e.op === "||") { var l2 = evalExpr(e.l, sc); return truthy(l2) || truthy(evalExpr(e.r, sc)) ? 1n : 0n; }
+      if (e.op === "^^") { var lx = truthy(evalExpr(e.l, sc)), rx = truthy(evalExpr(e.r, sc)); return lx !== rx ? 1n : 0n; }
       var a = evalExpr(e.l, sc), b = evalExpr(e.r, sc), op = e.op;
+      if (op === "`") {
+        if (!isNum(a) || !isNum(b)) throw new HCError("Operator ` needs numbers.", e.line);
+        if (isInt(a) && isInt(b)) { if (b < 0n || b > 64n) throw new HCError("An integer power must be between 0 and 64.", e.line); return BigInt.asIntN(64, a ** b); }
+        return Math.pow(asF(a), asF(b));
+      }
       if (!isNum(a) || !isNum(b)) {
         if ((op === "==" || op === "!=") && typeof a === "string" && typeof b === "string") return (op === "==") === (a === b) ? 1n : 0n;
         throw new HCError("Operator " + op + " needs numbers.", e.line);
@@ -407,6 +466,12 @@
         var cell = lookup(sc, t.name, t.line); if (!cell) throw new HCError("'" + t.name + "' is not defined here.", t.line);
         if (cell.ro) throw new HCError("'" + t.name + "' is not a variable that can be assigned.", t.line);
         return { get: function () { return cell.v; }, set: function (v) { cell.v = convert(cell.ty, v, t.line, cell.ty.name + " " + t.name); } };
+      }
+      if (t.k === "index" && t.e.k === "member" && Object.prototype.hasOwnProperty.call(SUB, t.e.name) && typeof evalExpr(t.e.e, sc) === "bigint") {
+        var pref = refOf(t.e.e, sc), sb = SUB[t.e.name], sx = evalExpr(t.i, sc), qq = Number(sx);
+        if (!isInt(sx) || qq < 0 || qq >= 64 / sb.b) throw new HCError("Index " + qq + " is outside the " + (64 / sb.b) + " elements of that view.", t.line);
+        return { get: function () { var pc = BigInt.asUintN(sb.b, pref.get() >> BigInt(qq * sb.b)); return sb.s ? BigInt.asIntN(sb.b, pc) : pc; },
+                 set: function (v) { if (!isInt(v)) throw new HCError("A sub-integer takes an integer.", t.line); var msk = ((1n << BigInt(sb.b)) - 1n) << BigInt(qq * sb.b); pref.set((pref.get() & ~msk) | ((BigInt.asUintN(sb.b, v) << BigInt(qq * sb.b)) & msk)); } };
       }
       if (t.k === "index") {
         var base = evalExpr(t.e, sc), ix = evalExpr(t.i, sc);
@@ -487,11 +552,13 @@
       tick(s.line);
       switch (s.k) {
         case "empty": return null;
+        case "putchars": { var cvv = s.v, chs = ""; while (cvv > 0n) { chs += String.fromCharCode(Number(cvv & 255n)); cvv >>= 8n; } emit(chs, s.line); return null; }
         case "block": return execBlock(s.body, sc, fn);
         case "decl": declare(s, sc, s.line); return null;
         case "print": {
-          var args = s.args.map(function (a) { return evalExpr(a, sc); });
-          emit(formatOut(s.fmt, args, s.line), s.line); return null;
+          var args = s.args.map(function (a) { return evalExpr(a, sc); }), fmt = s.fmt;
+          if (fmt === "" && args.length) { fmt = args.shift(); if (typeof fmt !== "string") throw new HCError("A string statement that starts with \"\" needs a format string as its first value.", s.line); }
+          emit(formatOut(fmt, args, s.line), s.line); return null;
         }
         case "expr": {
           var e = s.e;
@@ -513,11 +580,29 @@
           return null;
         }
         case "switch": {
-          var v = evalExpr(s.v, sc), start = -1;
-          for (var i = 0; i < s.cases.length; i++) { if (s.cases[i].label !== null && evalExpr(s.cases[i].label, sc) === v) { start = i; break; } }
+          var v = evalExpr(s.v, sc), start = -1, prevLab = -1n, labs = [];
+          for (var i = 0; i < s.cases.length; i++) {
+            var lb = s.cases[i].label, lv = null;
+            if (lb === null) lv = null;
+            else if (lb.k === "nullcase") { lv = prevLab + 1n; prevLab = lv; }
+            else if (lb.k === "range") { lv = { lo: evalExpr(lb.lo, sc), hi: evalExpr(lb.hi, sc) }; prevLab = lv.hi; }
+            else { lv = evalExpr(lb, sc); prevLab = lv; }
+            labs.push(lv);
+            if (start < 0 && lv !== null && (typeof lv === "object" ? (v >= lv.lo && v <= lv.hi) : lv === v)) start = i;
+          }
           if (start < 0) for (var k = 0; k < s.cases.length; k++) if (s.cases[k].label === null) { start = k; break; }
           if (start < 0) return null;
-          for (var j = start; j < s.cases.length; j++) { var rr = execBlock(s.cases[j].body, sc, fn); if (rr) { if (rr === BRK) return null; return rr; } }
+          var grp = s.cases[start].g, done = false;
+          if (grp) { var fp = execBlock(grp.front, sc, fn); if (fp) { if (fp === BRK) return null; return fp; } }
+          for (var j = start; j < s.cases.length; j++) {
+            if (grp && s.cases[j].g !== grp) { var ep = execBlock(grp.end, sc, fn); grp = null; if (ep) { if (ep === BRK) return null; return ep; } }
+            var rr = execBlock(s.cases[j].body, sc, fn);
+            if (rr) {
+              if (rr === BRK) { if (grp) { var ep2 = execBlock(grp.end, sc, fn); if (ep2 && ep2 !== BRK) return ep2; } return null; }
+              return rr;
+            }
+          }
+          if (grp) { var ep3 = execBlock(grp.end, sc, fn); if (ep3 && ep3 !== BRK) return ep3; }
           return null;
         }
         case "break": return BRK;
@@ -537,7 +622,7 @@
     }
 
     try {
-      var prog = parse(src);
+      var prog = parse(src, strict);
       prog.forEach(function (item) { var r = exec(item, [], null); if (r && r.k === "return") throw new HCError("return outside a function.", item.line); if (r === BRK || r === CNT) throw new HCError("break or continue outside a loop.", item.line); });
       return { ok: true, out: out, steps: steps };
     } catch (err) {

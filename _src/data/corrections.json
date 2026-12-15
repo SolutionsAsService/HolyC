@@ -1,0 +1,363 @@
+{
+ "corrections": [
+  {
+   "id": "cast",
+   "kind": "corrected",
+   "area": "language",
+   "was": "The lessons wrote a cast the C way: (U8)big, (I8)200.",
+   "now": "HolyC writes a cast after the value: big(U8), 200(I8). The prefix form is not HolyC. The code the system itself ships uses the postfix form.",
+   "cite": [
+    "hc-cast",
+    "ch-cast",
+    "cast-tos",
+    "cast-pz"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "continue",
+   "kind": "corrected",
+   "area": "language",
+   "was": "The lessons listed continue among the control statements, and the interpreter accepted it.",
+   "now": "There is no continue statement in HolyC; the documentation says to use goto. The interpreter's strict mode, which the site now uses, refuses it.",
+   "cite": [
+    "hc-nocontinue"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "ternary",
+   "kind": "corrected",
+   "area": "language",
+   "was": "The interpreter accepted a ? b : c.",
+   "now": "There is no question-colon operator in HolyC. Strict mode refuses it.",
+   "cite": [
+    "hc-noternary"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "precedence",
+   "kind": "corrected",
+   "area": "language",
+   "was": "\"Operator precedence: some operators bind differently from C\" (Uncertain), and the interpreter used C's order and told readers to avoid mixing operators.",
+   "now": "The order is documented and is in the compiler's own table: power and shifts tightest, then * / %, then & ^ | each on its own level above + and -, then comparisons. 2 + 3 << 1 is 8 in HolyC and 10 in C. Strict mode implements it, and a checker compares it with gcc-compiled C where they differ.",
+   "cite": [
+    "hc-prec",
+    "cmp-prec",
+    "cmp-binops"
+   ],
+   "tier_before": "uncertain",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "chained",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "Not mentioned.",
+   "now": "A comparison can be chained, 13<=age<20, and the real code uses it (TicTacToe, PhoneNumWords). It is in the language page and in the interpreter.",
+   "cite": [
+    "hc-chained",
+    "demo-ttt-chain"
+   ],
+   "tier_before": null,
+   "tier_after": "sourced"
+  },
+  {
+   "id": "exceptions",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "\"try, catch and throw exist; a thrown value is a short constant\" (Reported).",
+   "now": "Sourced: throw takes a character constant of 8 bytes or fewer, a handler reads it as Fs->except_ch and sets Fs->catch_except to stop the search.",
+   "cite": [
+    "hc-except"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "classes",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "\"class groups fields like a struct and can extend another class\" (Reported).",
+   "now": "Sourced, with one limit 1.0 did not state: only one base class is allowed. There is also no typedef.",
+   "cite": [
+    "gl-holyc",
+    "hc-onebase",
+    "hc-notypedef"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "switch",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "\"switch can contain start and end sections for sub-cases\" (Reported).",
+   "now": "Sourced, and the documentation prints the output of its example, which the site's checker compares with the interpreter's output. 1.0 missed that a case can have no number and that case ranges exist.",
+   "cite": [
+    "hc-subswitch",
+    "hc-nullcase",
+    "hc-switch"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "dollar",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "\"$ is special in strings\" (Reported); the interpreter printed a dollar sign as it is.",
+   "now": "Sourced (Doc/HolyC.DD line 222). The interpreter still prints a dollar sign as it is and does not model DolDoc commands; the playground page says so.",
+   "cite": [
+    "hc-dollar"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "asm",
+   "kind": "confirmed",
+   "area": "language",
+   "was": "\"Inline assembly and the compiler as a service\" (Firm).",
+   "now": "Sourced for the assembly and for the compiler being available while a program runs: ExeFile() and ExePrint() compile and run text, and the compiler is a real compiler, not an interpreter.",
+   "cite": [
+    "hc-asm",
+    "gl-jit",
+    "gl-passes"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "w64",
+   "kind": "open",
+   "area": "language",
+   "was": "Sized types wrap at their own width, and lesson \"Numbers wrap around\" says that is what happens.",
+   "now": "The documentation says all values are extended to 64 bits when accessed and intermediate calculations are 64-bit, and shows cases where a narrow variable behaves differently from a plain wrap. The interpreter narrows on every store, so it differs on those cases. The lesson keeps its simple cases and now says so.",
+   "cite": [
+    "hc-64bit"
+   ],
+   "tier_before": "firm",
+   "tier_after": "reported"
+  },
+  {
+   "id": "palette",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"The 16 colours are the standard VGA palette, in the order and with the names TempleOS uses, as recalled\" (Reported).",
+   "now": "Checked against the source: the kernel defines the 16 names and their order, and the palette table holds the colour values. scripts/check-source.py re-reads both and compares every name, index and hex value with the palette this site uses.",
+   "cite": [
+    "k-colors",
+    "k-stcolors",
+    "k-palette",
+    "k-bgr48"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "nonet",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"TempleOS has no network stack\" (Reported).",
+   "now": "Sourced: the charter says no networking, and the requirements list it as unsupported.",
+   "cite": [
+    "ch-nonet",
+    "rq-unsupported"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "display",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"640 by 480 pixels with 16 colours\" (Firm).",
+   "now": "Sourced in the charter, the feature list and the requirements.",
+   "cite": [
+    "ch-640",
+    "ft-vga",
+    "rq-hw"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "ring0",
+   "kind": "refined",
+   "area": "system",
+   "was": "\"One address space at the highest privilege level\" (Firm).",
+   "now": "Sourced for ring 0 and the single address map. One refinement from the memory overview: since 2016 the lowest memory is also mapped a second time as an uncached alias, so \"identity-mapped everything\" is no longer the whole picture.",
+   "cite": [
+    "ch-ring0",
+    "ch-onemap",
+    "mo-2016"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "holyc-shell",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"HolyC is both the language and the shell, and the compiler is built in\" (Firm).",
+   "now": "Sourced: the command line feeds the compiler line by line, and the compiler is a true compiler, just in time or ahead of time, that does not interpret.",
+   "cite": [
+    "cl-feed",
+    "ft-compiler",
+    "gl-passes"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "doldoc",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"DolDoc: text, links and small pictures can sit inside source code\" (Reported).",
+   "now": "Sourced, and shown: a game's source file with sprites in it.",
+   "cite": [
+    "ft-doc",
+    "ft-gfx-src",
+    "demo-keepaway"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "oracle",
+   "kind": "refined",
+   "area": "system",
+   "was": "\"A program called the Oracle (or Word of God) that picks random words, which Davis treated as messages\" (Reported).",
+   "now": "Sourced, and more exact: the features list names an oracle used with F7 for words and Shift-F7 for passages. Davis describes producing the random numbers himself, by reading a stopwatch at each button press and then picking words.",
+   "cite": [
+    "ft-oracle",
+    "hs-oracle"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "loc",
+   "kind": "refined",
+   "area": "system",
+   "was": "\"On the order of 100,000 lines of code\" (Uncertain).",
+   "now": "100,000 is a limit the charter sets for the core, not including applications and demos, with comments counted. The About page prints what is actually in the copy of the source kept here.",
+   "cite": [
+    "ch-limit",
+    "st-limit"
+   ],
+   "tier_before": "uncertain",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "sound",
+   "kind": "confirmed",
+   "area": "system",
+   "was": "\"The sound is limited to a single voice\" (Uncertain).",
+   "now": "Sourced in the charter: a single-voice 8-bit signed MIDI-like sample, through the PC speaker.",
+   "cite": [
+    "ch-sound",
+    "ft-oracle"
+   ],
+   "tier_before": "uncertain",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "author",
+   "kind": "refined",
+   "area": "person",
+   "was": "\"Wrote most of it, largely on his own\" (Firm).",
+   "now": "Davis states that he wrote all of TempleOS, and credits a few outside pieces in the same file. The site says both.",
+   "cite": [
+    "cr-wrote",
+    "cr-heap",
+    "cr-art",
+    "cr-scripts"
+   ],
+   "tier_before": "firm",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "training",
+   "kind": "refined",
+   "area": "person",
+   "was": "\"Trained as an electrical engineer and worked as a programmer\" (Uncertain).",
+   "now": "His own account, in the file he titled About Me: a bachelor's in Computer System Engineering and a master's in Electrical Engineering, both from Arizona State, and engineering jobs from 1990 on.",
+   "cite": [
+    "ab-edu",
+    "ab-jobs"
+   ],
+   "tier_before": "uncertain",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "quote-temple",
+   "kind": "confirmed",
+   "area": "person",
+   "was": "\"God's official temple\" (Reported), quoted from memory.",
+   "now": "Copied from the charter with its file and line: \"TempleOS is God's official temple.\"",
+   "cite": [
+    "ch-temple"
+   ],
+   "tier_before": "reported",
+   "tier_after": "sourced"
+  },
+  {
+   "id": "quote-idiot",
+   "kind": "open",
+   "area": "person",
+   "was": "\"An idiot admires complexity, a genius admires simplicity\", widely attributed to him (Uncertain).",
+   "now": "Searched for in every file in the source copy: neither \"idiot\" nor \"admires\" occurs. It stays unverified, and the page now says it was searched for and not found.",
+   "cite": [],
+   "tier_before": "uncertain",
+   "tier_after": "uncertain"
+  },
+  {
+   "id": "names",
+   "kind": "open",
+   "area": "system",
+   "was": "The J Operating System, LoseThos, SparrowOS and the 2013 rename (Reported).",
+   "now": "Still Reported. The change log in the source copy begins in June 2016, at version 4.07, so no file here settles the earlier names or years.",
+   "cite": [
+    "log-top"
+   ],
+   "tier_before": "reported",
+   "tier_after": "reported"
+  },
+  {
+   "id": "dates",
+   "kind": "open",
+   "area": "person",
+   "was": "Born 15 December 1969; died 11 August 2018 (Firm).",
+   "now": "Marked Reported rather than Firm: they are well-known dates, but no file in the source copy gives them, and \"Firm\" was a tier that meant only \"remembered consistently\".",
+   "cite": [],
+   "tier_before": "firm",
+   "tier_after": "reported"
+  },
+  {
+   "id": "tiers",
+   "kind": "corrected",
+   "area": "method",
+   "was": "Three marks: Firm, Reported, Uncertain. \"Firm\" meant the author remembered it consistently.",
+   "now": "Three marks again, with a different first one: Sourced (cited from a file, and checked), Reported, Uncertain. \"Firm\" is gone because it promised more than it checked.",
+   "cite": [],
+   "tier_before": null,
+   "tier_after": null
+  },
+  {
+   "id": "outputs",
+   "kind": "refined",
+   "area": "method",
+   "was": "\"Every example was run\" in a lenient interpreter that accepted C things HolyC does not.",
+   "now": "Every example is run in strict mode, which refuses the C things above. The lessons that broke (the casts) were fixed, and the run is recorded and re-checked.",
+   "cite": [],
+   "tier_before": null,
+   "tier_after": null
+  }
+ ]
+}

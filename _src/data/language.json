@@ -1,0 +1,301 @@
+{
+ "groups": [
+  {
+   "id": "basics",
+   "title": "The basics",
+   "rules": [
+    {
+     "id": "types",
+     "title": "Sized types, and no F32",
+     "claim": "The type names carry the size: I8, I16, I32, I64 are signed integers of 1, 2, 4 and 8 bytes, U8 to U64 are the unsigned ones, and F64 is the 8-byte float. U0 is void with zero size. There is no 32-bit float. A char is an I8 or U8.",
+     "cite": [
+      "hc-types"
+     ],
+     "code": "I64 n = 42;\nF64 x = 2.5;\nU8 c = 'A';\n\"%d %.1f %c\\n\", n, x, c;"
+    },
+    {
+     "id": "nomain",
+     "title": "No main(): code outside functions runs, in order",
+     "claim": "There is no main function. Code outside functions runs when the file is loaded, from the top. That is also how the prompt works: the command line is compiled line by line as you type.",
+     "cite": [
+      "hc-nomain",
+      "gl-nomain",
+      "cl-feed"
+     ],
+     "code": "\"first\\n\";\nU0 F()\n{\n  \"from F\\n\";\n}\nF;\n\"last\\n\";"
+    },
+    {
+     "id": "print",
+     "title": "A string on its own is a print statement",
+     "claim": "A string literal alone is sent to Print(), with arguments after commas. An empty string followed by a value means the value is the format string. A character constant alone is sent to PutChars(). The documentation shows the same function in C and in HolyC side by side.",
+     "cite": [
+      "hc-strings",
+      "hw-1"
+     ],
+     "code": "U0 Demo(U8 *fmt, U8 *name, I64 age)\n{\n  \"Hello World!\\n\";\n  \"%s age %d\\n\", name, age;\n  \"\" fmt, name, age;\n  '*';\n  '\\n';\n}\nDemo(\"[%s is %d]\\n\", \"HolyC\", 3);",
+     "note": "The example is written for this site in the pattern of the documentation's DemoHolyC; it is not the documentation's code."
+    },
+    {
+     "id": "charconst",
+     "title": "A character constant can hold several characters",
+     "claim": "A single-quoted constant can contain several characters: 'ABC' is the number 0x434241, the first character in the lowest byte. PutChars() takes up to eight characters packed this way.",
+     "cite": [
+      "hc-charconst"
+     ],
+     "code": "\"%X\\n\", 'ABC';\n'ABC';\n'\\n';"
+    },
+    {
+     "id": "dollar",
+     "title": "A dollar sign is an escape",
+     "claim": "In text, a dollar sign starts a DolDoc command, so a literal dollar is written twice. In assembly and in a class definition, a dollar also stands for the instruction's address or the member's offset.",
+     "cite": [
+      "hc-dollar"
+     ],
+     "note": "This site's interpreter prints a dollar sign as it is and does not model DolDoc commands."
+    }
+   ]
+  },
+  {
+   "id": "calls",
+   "title": "Functions and calls",
+   "rules": [
+    {
+     "id": "noparens",
+     "title": "A call with no arguments needs no parentheses",
+     "claim": "A function with no arguments, or only default arguments, can be called by its name alone, as a Pascal call would be. Taking a function's address, for a callback, needs an & in front of the name.",
+     "cite": [
+      "hc-noparens",
+      "cl-noparen",
+      "gl-holyc"
+     ],
+     "code": "U0 Greet()\n{\n  \"Hello from Greet\\n\";\n}\nGreet;\nGreet();"
+    },
+    {
+     "id": "defargs",
+     "title": "Default arguments need not be last",
+     "claim": "Default arguments do not have to come at the end of the list. A call can skip an argument by leaving it empty between commas. The documentation's own example is run here exactly as printed.",
+     "cite": [
+      "hc-defargs"
+     ],
+     "code": "U0 Test(I64 i=4,I64 j,I64 k=5)\n{\n  Print(\"%X %X %X\\n\",i,j,k);\n}\n\nTest(,3);",
+     "note": "The code is the documentation's example, lines 28-33 of Doc/HolyC.DD, and the output is what its rule predicts."
+    },
+    {
+     "id": "varargs",
+     "title": "Variable arguments: argc and argv",
+     "claim": "A function declared with ... receives its arguments in two built-in variables, argc and argv, much as C++ gives a method this.",
+     "cite": [
+      "hc-varargs"
+     ],
+     "shown": "This site's interpreter does not model argc and argv, so this one is shown, not run."
+    },
+    {
+     "id": "lastclass",
+     "title": "lastclass: the type of the previous argument, as a string",
+     "claim": "The keyword lastclass, used as a default argument, is set to the class name of the previous argument. The system's own class report and document-form functions use it.",
+     "cite": [
+      "hc-lastclass"
+     ],
+     "shown": "Shown, not run: it needs pointers and system classes. See Read real code: LastClass.HC."
+    },
+    {
+     "id": "offset",
+     "title": "offset() as well as sizeof",
+     "claim": "offset(classname.membername) gives the offset of a member, as sizeof gives a size; both accept only one level of member names.",
+     "cite": [
+      "hc-offset"
+     ],
+     "shown": "Shown, not run."
+    }
+   ]
+  },
+  {
+   "id": "types",
+   "title": "Classes, unions and casts",
+   "rules": [
+    {
+     "id": "class",
+     "title": "class instead of struct, with one base class",
+     "claim": "HolyC uses class where C uses struct, and only one base class is allowed. There is no typedef; the documentation says to use class instead.",
+     "cite": [
+      "gl-holyc",
+      "hc-onebase",
+      "hc-notypedef"
+     ],
+     "code": "class Point\n{\n  I64 x;\n  I64 y;\n};\n\nPoint p;\np.x = 3;\np.y = 4;\n\"%d\\n\", p.x * p.x + p.y * p.y;"
+    },
+    {
+     "id": "subint",
+     "title": "Reading and writing parts of an integer",
+     "claim": "There are no bit fields, but any integer of a big enough type can be read and written in smaller pieces by naming the piece: i.u16[1] is the second 16-bit part of i. The documentation's own example sets the second part of an I64 to 0x9ABC.",
+     "cite": [
+      "hc-subint"
+     ],
+     "code": "I64 i=0x123456780000DEF0;\ni.u16[1]=0x9ABC;\n\"%X\\n\", i;",
+     "note": "Lines 73-74 of the documentation, plus a print statement. See Read real code: SubIntAccess.HC, which runs unchanged."
+    },
+    {
+     "id": "union",
+     "title": "Unions are classes",
+     "claim": "A union is more like a class: after defining it you do not refer to it with the union label again. A type placed in front of the declaration is the type when the union is used on its own.",
+     "cite": [
+      "hc-union"
+     ],
+     "shown": "Shown, not run."
+    },
+    {
+     "id": "cast",
+     "title": "Casts are written after the value",
+     "claim": "Type casting is postfix: you write the value, then the type in parentheses. The charter gives the change from standard C's prefix casts to postfix as an example of changing the language to make the compiler compile itself and the kernel faster. For int and float conversion the documentation recommends the functions ToI64, ToBool and ToF64.",
+     "cite": [
+      "hc-cast",
+      "ch-cast",
+      "cast-tos",
+      "cast-pz"
+     ],
+     "code": "I64 big = 300;\n\"%d %d\\n\", big(U8), 200(I8);",
+     "note": "Release 1.0 of this site wrote casts the C way, (U8)big. That is not HolyC. See Corrections since 1.0."
+    },
+    {
+     "id": "meta",
+     "title": "Class members can carry metadata",
+     "claim": "Class member variables can have metadata. format and data are the two kinds in use, and the compiler keeps its information about classes so a program can read it.",
+     "cite": [
+      "hc-classmeta"
+     ],
+     "shown": "Shown, not run."
+    },
+    {
+     "id": "w64",
+     "title": "Values are 64-bit when accessed",
+     "claim": "All values are extended to 64 bits when accessed, and intermediate calculations use 64-bit values. The documentation's example shows what that means for narrower variables.",
+     "cite": [
+      "hc-64bit"
+     ],
+     "shown": "Shown, not run, on purpose: this site's interpreter narrows a value to its declared size on every store, so it does not reproduce this example. See the Corrections page."
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "title": "Control flow and operators",
+   "rules": [
+    {
+     "id": "switch",
+     "title": "switch: jump tables, ranges, and a case with no number",
+     "claim": "A switch always uses a jump table, so it is not for wide, sparse ranges; switch [] skips the range check. A case can be a range such as 4...7, and a case with no number means one more than the case before it. The documentation's example is a loop over 0 to 19.",
+     "cite": [
+      "hc-switch",
+      "hc-nullcase"
+     ],
+     "shown": "Run unchanged under Read real code: NullCase.HC."
+    },
+    {
+     "id": "subswitch",
+     "title": "sub_switch: start and end group cases",
+     "claim": "One switch can contain a sub-switch: start and end group cases so that common code runs before and after them. Do not goto, throw or return out of the start section. The documentation prints the result for 0 to 9.",
+     "cite": [
+      "hc-subswitch"
+     ],
+     "shown": "Run unchanged under Read real code: SubSwitch.HC. This site's checker compares the run's output with the line the documentation prints."
+    },
+    {
+     "id": "chained",
+     "title": "Chained comparisons",
+     "claim": "A comparison can be chained: 5<i<j+1<20 means all of the pairs hold, as if joined by &&.",
+     "cite": [
+      "hc-chained"
+     ],
+     "code": "I64 age = 15;\nif (13 <= age < 20)\n  \"Teen-ager\\n\";\nage = 30;\nif (13 <= age < 20)\n  \"not printed\\n\";"
+    },
+    {
+     "id": "prec",
+     "title": "Its own operator precedence",
+     "claim": "The binding order is not C's. The power operator and the shifts bind tightest, then multiply, divide and modulo; then &, ^ and | each on their own level, all tighter than + and -; then the comparisons, then &&, ^^ and ||. The list in the documentation and the table in the compiler's source agree.",
+     "cite": [
+      "hc-prec",
+      "cmp-prec",
+      "cmp-binops"
+     ],
+     "code": "\"%d\\n\", 2 + 3 << 1;\n\"%d\\n\", 2 * 3 << 1;\n\"%d\\n\", 1 + 6 & 3;",
+     "note": "The first line is 8 in HolyC and 10 in C. See HolyC versus C."
+    },
+    {
+     "id": "power",
+     "title": "A power operator",
+     "claim": "The backquote raises a base to a power. It shares the tightest binary level with the shifts, and it associates to the right.",
+     "cite": [
+      "hc-power",
+      "cmp-prec",
+      "demo-magic-pow"
+     ],
+     "code": "\"%d %d\\n\", 2`10, 2`3`2;",
+     "note": "2`3`2 is 2 to the power 9, that is 512, not 64."
+    },
+    {
+     "id": "noternary",
+     "title": "No question-colon operator, and no continue",
+     "claim": "There is no ?: operator. There is no continue statement either; the documentation says to use goto.",
+     "cite": [
+      "hc-noternary",
+      "hc-nocontinue"
+     ],
+     "note": "Release 1.0 taught continue and ?: in its interpreter. Strict mode now refuses both."
+    },
+    {
+     "id": "except",
+     "title": "try, catch and throw",
+     "claim": "try, catch and throw exist but differ from C++. throw takes a character constant of eight bytes or fewer, which a handler can read back as Fs->except_ch; a handler sets Fs->catch_except to TRUE to stop the search for another handler.",
+     "cite": [
+      "hc-except"
+     ],
+     "shown": "Shown, not run. See Read real code: Exceptions.HC."
+    }
+   ]
+  },
+  {
+   "id": "system",
+   "title": "Where the compiler meets the system",
+   "rules": [
+    {
+     "id": "asm",
+     "title": "Assembly sits inside HolyC",
+     "claim": "An asm block can appear in HolyC source and be called from it. A single-quoted constant of up to eight characters can be moved into a register and handed to the character output routine.",
+     "cite": [
+      "hc-asm"
+     ],
+     "shown": "Shown, not run: no JavaScript interpreter here runs x86 assembly."
+    },
+    {
+     "id": "nowarn",
+     "title": "no_warn, reg and noreg",
+     "claim": "A no_warn statement suppresses an unused-variable warning. Local variable names can be preceded by reg or noreg to choose a register or to forbid one.",
+     "cite": [
+      "hc-nowarn"
+     ],
+     "shown": "Shown, not run."
+    },
+    {
+     "id": "nodefine",
+     "title": "Things it leaves out",
+     "claim": "There are no #define functions, no typedef, no type checking, and #include takes quotation marks, not angle brackets.",
+     "cite": [
+      "hc-nodefinefn",
+      "hc-notypedef",
+      "hc-notypecheck"
+     ]
+    },
+    {
+     "id": "lock",
+     "title": "lock {} and a stack that does not grow",
+     "claim": "lock{} applies the assembler's LOCK prefix to code for safe multicore updates, and the documentation itself calls it a little shoddy. The stack does not grow, because virtual memory is not used: allocate big locals from the heap.",
+     "cite": [
+      "hc-lock",
+      "hc-stack"
+     ],
+     "shown": "Shown, not run. See Read real code: Lock.HC."
+    }
+   ]
+  }
+ ]
+}

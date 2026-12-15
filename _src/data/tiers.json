@@ -1,19 +1,19 @@
 {
  "tiers": [
   {
-   "id": "firm",
-   "name": "Firm",
-   "blurb": "Consistent in every account the author remembers. Not checked against a source here."
+   "id": "sourced",
+   "name": "Sourced",
+   "blurb": "Stated in a file of the TempleOS source kept in source/. The citation names the file and the lines, and scripts/check-source.py re-finds the quoted lines word for word. It means the file says so; it does not mean the file is right about the world."
   },
   {
    "id": "reported",
    "name": "Reported",
-   "blurb": "Widely reported, or it rests on what Davis himself said; details may differ between accounts. Reported does not mean doubted: it means the detail comes from reports that have not been checked here."
+   "blurb": "Widely reported, or well known, but no file in source/ settles it. Not checked here: follow the sources on the About page."
   },
   {
    "id": "uncertain",
    "name": "Uncertain",
-   "blurb": "Recalled from memory and not confirmed. Treat as unverified."
+   "blurb": "Recalled, attributed or unconfirmed. Nothing in source/ supports it. Treat as unverified."
   }
  ]
 }

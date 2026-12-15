@@ -1,6 +1,6 @@
 {
- "note": "The 16 colours are the standard VGA palette, in the order and with the names TempleOS uses for them, as recalled; the hex values are the standard VGA values.",
- "tier": "reported",
+ "note": "The 16 names and their order come from the kernel (Kernel/KernelA.HH lines 2914-2929 and Kernel/KDefine.HC lines 115-117). The colour values come from the standard palette table (Adam/Gr/GrPalette.HC lines 64-68), stored as blue, green and red 16-bit values.",
+ "tier": "sourced",
  "colors": [
   {
    "index": 0,

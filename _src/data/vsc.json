@@ -1,0 +1,152 @@
+{
+ "pairs": [
+  {
+   "id": "hello",
+   "title": "Hello, world",
+   "hc": "\"Hello, world!\\n\";",
+   "c": "printf(\"Hello, world!\\n\");",
+   "same": true,
+   "note": "A string alone is a print statement in HolyC; C needs printf and a main."
+  },
+  {
+   "id": "types",
+   "title": "Type names",
+   "hc": "I64 n = 42;\nF64 x = 2.5;\nU8 c = 'A';\n\"%d %.1f %c\\n\", n, x, c;",
+   "c": "I64 n = 42; F64 x = 2.5; U8 c = 'A';\nprintf(\"%lld %.1f %c\\n\", n, x, c);",
+   "same": true,
+   "note": "I64, F64 and U8 are the HolyC names; the C side uses typedefs to the same sizes. HolyC has no int, char or float.",
+   "cite": [
+    "hc-types"
+   ]
+  },
+  {
+   "id": "defargs",
+   "title": "Skipping default arguments",
+   "hc": "I64 Vol(I64 w = 2, I64 h = 3, I64 d = 4)\n{\n  return w * h * d;\n}\n\"%d %d %d\\n\", Vol(), Vol(5), Vol(, , 10);",
+   "c": "I64 Vol(I64 w, I64 h, I64 d){ return w * h * d; }",
+   "cmain": "printf(\"%lld %lld %lld\\n\", Vol(2,3,4), Vol(5,3,4), Vol(2,3,10));",
+   "same": true,
+   "note": "C has no default arguments, so every call spells them out.",
+   "cite": [
+    "hc-defargs"
+   ]
+  },
+  {
+   "id": "noparens",
+   "title": "Calling without parentheses",
+   "hc": "U0 Greet()\n{\n  \"Hello from Greet\\n\";\n}\nGreet;\nGreet();",
+   "c": "void Greet(void){ printf(\"Hello from Greet\\n\"); }",
+   "cmain": "Greet(); Greet();",
+   "same": true,
+   "note": "In HolyC the bare name calls it. In C a bare name is only the function's address.",
+   "cite": [
+    "hc-noparens"
+   ]
+  },
+  {
+   "id": "class",
+   "title": "class and struct",
+   "hc": "class Point\n{\n  I64 x;\n  I64 y;\n};\n\nPoint p;\np.x = 3;\np.y = 4;\n\"%d\\n\", p.x * p.x + p.y * p.y;",
+   "c": "typedef struct { I64 x; I64 y; } Point;",
+   "cmain": "Point p; p.x = 3; p.y = 4; printf(\"%lld\\n\", p.x * p.x + p.y * p.y);",
+   "same": true,
+   "note": "HolyC's class takes the place of struct, and there is no typedef.",
+   "cite": [
+    "gl-holyc",
+    "hc-notypedef"
+   ]
+  },
+  {
+   "id": "cast",
+   "title": "Casts",
+   "hc": "I64 big = 300;\n\"%d\\n\", big(U8);",
+   "c": "I64 big = 300; printf(\"%d\\n\", (U8)big);",
+   "same": true,
+   "note": "The cast follows the value in HolyC and precedes it in C.",
+   "cite": [
+    "hc-cast",
+    "ch-cast"
+   ]
+  },
+  {
+   "id": "ternary",
+   "title": "No question-colon operator",
+   "hc": "I64 x = 5;\nI64 r;\nif (x > 3)\n  r = 100;\nelse\n  r = 200;\n\"%d\\n\", r;",
+   "c": "I64 x = 5; I64 r = x > 3 ? 100 : 200; printf(\"%lld\\n\", r);",
+   "same": true,
+   "note": "The same result: C may use ?:, HolyC uses if and else.",
+   "cite": [
+    "hc-noternary"
+   ]
+  },
+  {
+   "id": "nullcase",
+   "title": "A case with no number",
+   "hc": "I64 i;\nfor (i = 0; i < 4; i++)\n  switch (i) {\n    case: \"zero \"; break;\n    case: \"one \"; break;\n    case: \"two \"; break;\n  }\n\"\\n\";",
+   "c": "I64 i; for (i = 0; i < 4; i++) switch (i) { case 0: printf(\"zero \"); break; case 1: printf(\"one \"); break; case 2: printf(\"two \"); break; }\nprintf(\"\\n\");",
+   "same": true,
+   "note": "C needs every case number written out.",
+   "cite": [
+    "hc-nullcase"
+   ]
+  },
+  {
+   "id": "chained",
+   "title": "Chained comparison",
+   "hc": "I64 age = 15;\nif (13 <= age < 20)\n  \"Teen-ager\\n\";",
+   "c": "I64 age = 15; if (13 <= age && age < 20) printf(\"Teen-ager\\n\");",
+   "same": true,
+   "note": "In C, 13 <= age < 20 compiles but means something else: (13 <= age) < 20 is always true.",
+   "cite": [
+    "hc-chained"
+   ]
+  },
+  {
+   "id": "power",
+   "title": "The power operator",
+   "hc": "\"%d\\n\", 2`10;",
+   "c": "printf(\"%lld\\n\", (I64)pow(2, 10));",
+   "same": true,
+   "note": "C has no operator for it; the library function pow works on floating point.",
+   "cite": [
+    "hc-power"
+   ]
+  },
+  {
+   "id": "prec-shift",
+   "title": "Precedence: + against <<",
+   "hc": "\"%d\\n\", 2 + 3 << 1;",
+   "c": "printf(\"%d\\n\", 2 + 3 << 1);",
+   "same": false,
+   "note": "HolyC binds the shift tighter than +, so this is 2 + (3 << 1) = 8. C binds + tighter, so (2 + 3) << 1 = 10.",
+   "cite": [
+    "hc-prec",
+    "cmp-prec"
+   ]
+  },
+  {
+   "id": "prec-and",
+   "title": "Precedence: & against ==",
+   "hc": "\"%d\\n\", 4 & 4 == 4;",
+   "c": "printf(\"%d\\n\", 4 & 4 == 4);",
+   "same": false,
+   "note": "HolyC binds & tighter than ==, so (4 & 4) == 4 is 1. C binds == tighter, so 4 & (4 == 4) is 4 & 1, which is 0.",
+   "cite": [
+    "hc-prec",
+    "cmp-prec"
+   ]
+  },
+  {
+   "id": "subint",
+   "title": "Part of an integer",
+   "hc": "I64 i = 0x123456780000DEF0;\ni.u16[1] = 0x9ABC;\n\"%X\\n\", i;",
+   "c": "unsigned long long i = 0x123456780000DEF0ULL;\ni = (i & ~0xFFFF0000ULL) | (0x9ABCULL << 16); printf(\"%llX\\n\", i);",
+   "same": true,
+   "note": "C needs masks and shifts, or a union; HolyC names the piece.",
+   "cite": [
+    "hc-subint"
+   ]
+  }
+ ],
+ "note": "Every C program here is compiled with gcc by scripts/check-holyc.js, and the HolyC program is run by this site's interpreter in strict mode. Where a pair says the outputs are the same, they must be; where it says they differ, they must differ."
+}
