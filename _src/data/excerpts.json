@@ -1,0 +1,1389 @@
+{
+ "note": "Pinned excerpts of the TempleOS sources in source/tree. Text is filled by _src/tools/pin.py and checked by scripts/check-source.py.",
+ "excerpts": [
+  {
+   "id": "hc-types",
+   "file": "Doc/HolyC.DD",
+   "start": 7,
+   "end": 19,
+   "view": "plain",
+   "text": "* Built-in types include $FG,2$I0,I8,I16,I32,I64$FG$ for signed 0-8 byte ints and $FG,2$U0,U8,U16,U32,U64$FG$ for unsigned 0-8 byte ints and $FG,2$F64$FG$ for 8 byte floats.\n\n$FG,2$\tU0\tvoid, but ZERO size!\n\tI8\tchar\n\tU8\tunsigned char\n\tI16\tshort\n\tU16\tunsigned short\n\tI32\tint\n\tU32\tunsigned int\n\tI64\tlong (64-bit)\n\tU64\tunsigned long (64-bit)\n\tF64\tdouble$FG$\n\t$FG,4$no F32 float.$FG$"
+  },
+  {
+   "id": "hc-noparens",
+   "file": "Doc/HolyC.DD",
+   "start": 21,
+   "end": 25,
+   "view": "plain",
+   "text": "* Function with no args, or just default args can be called without parentheses. \n\n  >$FG,2$Dir(\"*\");$FG$\n  >$FG,2$Dir();$FG$\n  >$FG,2$Dir;$FG$"
+  },
+  {
+   "id": "hc-defargs",
+   "file": "Doc/HolyC.DD",
+   "start": 27,
+   "end": 33,
+   "view": "plain",
+   "text": "* Default args don't have to be on the end.  This code is valid:\n$ID,2$$FG,2$U0 Test(I64 i=4,I64 j,I64 k=5)\n{\n  Print(\"%X %X %X\\n\",i,j,k);\n}\n\nTest(,3);$FG$"
+  },
+  {
+   "id": "hc-strings",
+   "file": "Doc/HolyC.DD",
+   "start": 35,
+   "end": 53,
+   "view": "plain",
+   "text": "* A char const all alone is sent to $LK,\"PutChars\",A=\"MN:PutChars\"$().  A string with or without args is sent to $LK,\"Print\",A=\"MN:Print\"$().  An empty string literal signals a variable fmt_str follows.\n\n$ID,2$$FG,2$void DemoC(char drv,char *fmt,char *name,int age)\n{\n  printf(\"Hello World!\\n\");\n  printf(\"%s age %d\\n\",name,age);\n  printf(fmt,name,age);\n  putchar(drv);\n  putchar('*');\n}\n\nU0 DemoHolyC(U8 drv,U8 *fmt,U8 *name,I64 age)\n{\n  \"Hello World!\\n\";\n  \"%s age %d\\n\",name,age;\n  \"\" fmt,name,age;\n  '' drv;\n  '*';\n}"
+  },
+  {
+   "id": "hc-cast",
+   "file": "Doc/HolyC.DD",
+   "start": 57,
+   "end": 57,
+   "view": "plain",
+   "text": "* Type casting is postfix.  To typecast int or F64, use $LK,\"ToI64\",A=\"MN:ToI64\"$(), $LK,\"ToBool\",A=\"MN:ToBool\"$() or $LK,\"ToF64\",A=\"MN:ToF64\"$(). (TempleOS follows normal C float<-->int conversion, but sometimes you want to override.  These functions are better than multiplying by \"1.0\" to convert to float.) "
+  },
+  {
+   "id": "hc-nomain",
+   "file": "Doc/HolyC.DD",
+   "start": 59,
+   "end": 59,
+   "view": "plain",
+   "text": "* There is no $FG,2$main()$FG$ function.  Any code outside of functions gets executed upon start-up, in order."
+  },
+  {
+   "id": "hc-subint",
+   "file": "Doc/HolyC.DD",
+   "start": 61,
+   "end": 75,
+   "view": "plain",
+   "text": "* There are no bit fields, but there are $LK,\"bit access\",A=\"HI:Bit\"$ routines and you can access bytes or words within any int.  See $LK,\"I64 declaration\",A=\"MN:I64\"$.  A class can be accessed as a whole are subints, if you put a type in front of the $FG,2$class$FG$ declaration.\n$ID,2$\n$FG,2$public I64i union I64\t\t//\"I64i\" is intrinsic.  We are defining \"I64\".\n{\n  I8i i8[8];\n  U8i u8[8];\n  I16 i16[4];\n  U16 u16[4];\n  I32 i32[2];\n  U32 u32[2];\n};\n\nI64 i=0x123456780000DEF0;\ni.u16[1]=0x9ABC;\n$FG$$ID,-2$"
+  },
+  {
+   "id": "hc-varargs",
+   "file": "Doc/HolyC.DD",
+   "start": 76,
+   "end": 86,
+   "view": "plain",
+   "text": "* Variable arg count functions ($FG,2$...$FG$) can access their args with built-in variables similar to '$FG,2$this$FG$' in C++.  They are '$FG,2$I64 argc$FG$' and '$FG,2$I64 argv[]$FG$'.  \n$ID,2$$WW,0$\n$FG,2$I64 AddNums(...)\n{\n  I64 i,res=0;\n  for (i=0;i<argc;i++)\n    res+=argv[i];\n  return res;\n}\n\n$FG$>$FG,2$AddNums(1,2,3);$FG$"
+  },
+  {
+   "id": "hc-chained",
+   "file": "Doc/HolyC.DD",
+   "start": 104,
+   "end": 107,
+   "view": "plain",
+   "text": "* Allows \"$FG,2$5<i<j+1<20$FG$\" instead of \"$FG,2$5<i && i<j+1 && j+1<20$FG$\".\n$ID,2$\n$FG,2$if (13<=age<20)\n  \"Teen-ager\";"
+  },
+  {
+   "id": "hc-nullcase",
+   "file": "Doc/HolyC.DD",
+   "start": 115,
+   "end": 126,
+   "view": "plain",
+   "text": "* A no case number causes next higher int case in $FG,2$switch$FG$ stmts.  See $LK,\"::/Demo/NullCase.HC\"$.\n\n$ID,2$$FG,2$I64 i;\nfor (i=0;i<20;i++) \n  switch (i) {\n    case: \"Zero\\n\";\tbreak; //Starts at zero\n    case: \"One\\n\";\tbreak; //One plus prev case.\n    case: \"Two\\n\";\tbreak;\n    case: \"Three\\n\";\tbreak;\n    case 10: \"Ten\\n\";\tbreak;\n    case: \"Eleven\\n\";\tbreak; //One plus prev case.\n  }$FG$$ID,-2$"
+  },
+  {
+   "id": "hc-subswitch",
+   "file": "Doc/HolyC.DD",
+   "start": 128,
+   "end": 146,
+   "view": "plain",
+   "text": "* Switch statements can be nestled with a single switch expression!  This is known as a \"sub_switch\" statement.  $FG,2$start$FG$/$FG,2$end$FG$ are used to group cases.  Don't goto out of, throw an exception out of, or return out of the $FG,2$start$FG$ front porch area.  See $LK,\"::/Demo/SubSwitch.HC\"$.\n\n$ID,2$$FG,2$I64 i;\nfor (i=0;i<10;i++)\n  switch (i) {\n    case 0: \"Zero \";\tbreak;\n    case 2: \"Two \";\tbreak;\n    case 4: \"Four \";\tbreak;\n    start:\n      \"[\";\n      case 1: \"One\";\tbreak;\n      case 3: \"Three\";break;\n      case 5: \"Five\";\tbreak;\n    end:\n      \"] \";\n      break;\n  }$FG$\n$BG$OutPut:\n>$FG,2$Zero [One] Two [Three] Four [Five]$FG$"
+  },
+  {
+   "id": "hc-nowarn",
+   "file": "Doc/HolyC.DD",
+   "start": 148,
+   "end": 148,
+   "view": "plain",
+   "text": "* A $FG,2$no_warn$FG$ stmt will suppress an unused var warning."
+  },
+  {
+   "id": "hc-charconst",
+   "file": "Doc/HolyC.DD",
+   "start": 173,
+   "end": 173,
+   "view": "plain",
+   "text": "* A single quote can encompass multiple characters.  $FG,2$'ABC'$FG$ is equ to $FG,2$0x434241$FG$.  $LK,\"PutChars\",A=\"MN:PutChars\"$() takes multiple characters."
+  },
+  {
+   "id": "hc-power",
+   "file": "Doc/HolyC.DD",
+   "start": 190,
+   "end": 190,
+   "view": "plain",
+   "text": "* The \"$FG,2$`$FG$\" operator raises a base to a power."
+  },
+  {
+   "id": "hc-noternary",
+   "file": "Doc/HolyC.DD",
+   "start": 192,
+   "end": 192,
+   "view": "plain",
+   "text": "* There is no question-colon operator."
+  },
+  {
+   "id": "hc-prec",
+   "file": "Doc/HolyC.DD",
+   "start": 194,
+   "end": 206,
+   "view": "plain",
+   "text": "* TempleOS $LK,\"operator precedence\",A=\"FF:::/Compiler/CInit.HC,cmp.binary_ops\"$\n  $FG,2$`$FG$,$FG,2$>>$FG$,$FG,2$<<$FG$\n  $FG,2$*$FG$,$FG,2$/$FG$,$FG,2$%$FG$\n  $FG,2$&$FG$\n  $FG,2$^$FG$\n  $FG,2$|$FG$\n  $FG,2$+$FG$,$FG,2$-$FG$\n  $FG,2$<$FG$,$FG,2$>$FG$,$FG,2$<=$FG$,$FG,2$>=$FG$\n  $FG,2$==$FG$,$FG,2$!=$FG$\n  $FG,2$&&$FG$\n  $FG,2$^^$FG$\n  $FG,2$||$FG$\n  $FG,2$=$FG$,$FG,2$<<=$FG$,$FG,2$>>=$FG$,$FG,2$*=$FG$,$FG,2$/=$FG$,$FG,2$&=$FG$,$FG,2$|=$FG$,$FG,2$^=$FG$,$FG,2$+=$FG$,$FG,2$-=$FG$"
+  },
+  {
+   "id": "hc-nodefinefn",
+   "file": "Doc/HolyC.DD",
+   "start": 214,
+   "end": 214,
+   "view": "plain",
+   "text": "* No $FG,2$#define$FG$ functions exist (I'm not a fan)"
+  },
+  {
+   "id": "hc-notypedef",
+   "file": "Doc/HolyC.DD",
+   "start": 216,
+   "end": 216,
+   "view": "plain",
+   "text": "* No $FG,2$typedef$FG$, use $FG,2$class$FG$."
+  },
+  {
+   "id": "hc-notypecheck",
+   "file": "Doc/HolyC.DD",
+   "start": 218,
+   "end": 218,
+   "view": "plain",
+   "text": "* No type-checking"
+  },
+  {
+   "id": "hc-dollar",
+   "file": "Doc/HolyC.DD",
+   "start": 222,
+   "end": 222,
+   "view": "plain",
+   "text": "* \"$FG,2$$$$FG$\" is an escape character.  Two dollar signs signify an ordinary $$.  See $LK,\"DolDoc\",A=\"FI:::/Doc/DolDocOverview.DD\"$.  In $FG,2$asm$FG$ or $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ code, it also refers to the inst's address or the offset in a $FG,2$class$FG$ definition. "
+  },
+  {
+   "id": "hc-union",
+   "file": "Doc/HolyC.DD",
+   "start": 224,
+   "end": 224,
+   "view": "plain",
+   "text": "* $FG,2$union$FG$ is more like a class, so you don't reference it with a $FG,2$union$FG$ label after you define it.  Some common unions are declared in $LK,\"KernelA.HH\",A=\"MN:U16\"$ for 1,2,4 and 8 byte objects.  If you place a type in front of a union declaration, that is the type when used by itself.  See $LK,\"::/Demo/SubIntAccess.HC\"$. "
+  },
+  {
+   "id": "hc-classmeta",
+   "file": "Doc/HolyC.DD",
+   "start": 226,
+   "end": 226,
+   "view": "plain",
+   "text": "* $FG,2$class$FG$ member vars can have meta data. $FG,2$format$FG$ and $FG,2$data$FG$ are two meta data types now used.  All compiler structures are saved and you can access the compiler's info about classes and vars.  See $LK,\"::/Demo/ClassMeta.HC\"$ and  $LK,\"DocForm\",A=\"MN:DocForm\"$()."
+  },
+  {
+   "id": "hc-lastclass",
+   "file": "Doc/HolyC.DD",
+   "start": 228,
+   "end": 228,
+   "view": "plain",
+   "text": "* There is a keyword $FG,2$lastclass$FG$ you use as a dft arg.  It is set to the class name of the prev arg.  See $LK,\"::/Demo/LastClass.HC\"$, $LK,\"ClassRep\",A=\"MN:ClassRep\"$(), $LK,\"DocForm\",A=\"MN:DocForm\"$()  and $LK,\"::/Demo/Dsk/BlkDevRep.HC\"$."
+  },
+  {
+   "id": "hc-except",
+   "file": "Doc/HolyC.DD",
+   "start": 230,
+   "end": 230,
+   "view": "plain",
+   "text": "* See $LK,\"::/Demo/Exceptions.HC\"$.  $FG,2$try{} catch{}$FG$ and $FG,2$throw$FG$ are different from C++. $FG,2$throw$FG$ is a function with an 8-byte or less char arg.  The char string passed in $FG,2$throw()$FG$ can be accessed from within a $FG,2$catch{}$FG$ using the $FG,2$Fs->except_ch$FG$.  Within a $FG,2$catch {}$FG$ blk, set the var $FG,2$Fs->catch_except$FG$ to $FG,2$TRUE$FG$ if you want to terminate the search for a hndlr.  Use $LK,\"PutExcept\",A=\"MN:PutExcept\"$() as a hndlr, if you like."
+  },
+  {
+   "id": "hc-offset",
+   "file": "Doc/HolyC.DD",
+   "start": 232,
+   "end": 232,
+   "view": "plain",
+   "text": "* A function is available similar to $FG,2$sizeof$FG$ which provides the offset of a member of a class.  It's called $FG,2$offset$FG$.  You place the class name and member inside as in $FG,2$offset(classname.membername)$FG$.  It has nothing to do with 16-bit code.  Both $FG,2$sizeof$FG$ and $FG,2$offset$FG$ only accept one level of member vars.  That is, you can't do $FG,2$sizeof(classname.membername.submembername)$FG$.$FG$"
+  },
+  {
+   "id": "hc-nocontinue",
+   "file": "Doc/HolyC.DD",
+   "start": 234,
+   "end": 234,
+   "view": "plain",
+   "text": "* There is no $FG,2$continue$FG$ stmt.  Use $FG,2$goto$FG$."
+  },
+  {
+   "id": "hc-lock",
+   "file": "Doc/HolyC.DD",
+   "start": 236,
+   "end": 236,
+   "view": "plain",
+   "text": "* $FG,2$lock{}$FG$ can be used to apply asm $FG,2$LOCK$FG$ prefixes to code for safe multicore read-modify-write accesses.  The code bracked with have $FG,2$LOCK$FG$ asm prefix's applied to relevant insts within.  It's a little shoddy.  See $LK,\"::/Demo/MultiCore/Lock.HC\"$."
+  },
+  {
+   "id": "hc-stack",
+   "file": "Doc/HolyC.DD",
+   "start": 242,
+   "end": 242,
+   "view": "plain",
+   "text": "* The stk does not grow because virtual mem is not used.  I recommend allocating large local vars from the heap.  You can change $LK,\"MEM_DFT_STK\",A=\"MN:MEM_DFT_STK\"$ and recompile $FG,2$Kernel$FG$ or request more when doing a $LK,\"Spawn\",A=\"MN:Spawn\"$().  You can use $LK,\"CallStkGrow\",A=\"MN:CallStkGrow\"$(), but it's odd.  See $LK,\"::/Demo/StkGrow.HC\"$. "
+  },
+  {
+   "id": "hc-onebase",
+   "file": "Doc/HolyC.DD",
+   "start": 244,
+   "end": 244,
+   "view": "plain",
+   "text": "* Only one base class is allowed."
+  },
+  {
+   "id": "hc-64bit",
+   "file": "Doc/HolyC.DD",
+   "start": 248,
+   "end": 267,
+   "view": "plain",
+   "text": "* All values are extended to 64-bit when accessed.  Intermediate calculations are done with 64-bit values.\n\n$ID,2$$FG,2$U0 Main()\n{\n  I16 i1;\n  I32 j1;\n  j1=i1=0x12345678;\t\t//Resulting i1 is 0x5678 but j1 is 0x12345678\n\n  I64 i2=0x8000000000000000;\n  Print(\"%X\\n\",i2>>1);\t//Res is 0xC000000000000000 as expected\n\n  U64 u3=0x8000000000000000;\n  Print(\"%X\\n\",u3>>1);\t//Res is 0x4000000000000000 as expected\n\n  I32 i4=0x80000000;\t\t//const is loaded into a 64-bit reg var.\n  Print(\"%X\\n\",i4>>1);\t//Res is 0x40000000\n\n  I32 i5=-0x80000000;\n  Print(\"%X\\n\",i5>>1);\t//Res is 0xFFFFFFFFC0000000\n}"
+  },
+  {
+   "id": "ch-temple",
+   "file": "Doc/Charter.DD",
+   "start": 20,
+   "end": 20,
+   "view": "plain",
+   "text": "* TempleOS is God's official temple.  Just like Solomon's temple, this is a community focal point where offerings are made and God's oracle is consulted."
+  },
+  {
+   "id": "ch-640",
+   "file": "Doc/Charter.DD",
+   "start": 22,
+   "end": 22,
+   "view": "plain",
+   "text": "* God said $FG,2$640x480 16 color$FG$ graphics is a covenant like circumcision.  Children will do offerings.  Think of 16 colors like the Simpson's cartoons.  In the future, even if one GPU were universal, we would still keep 640x480 16 color and not use GPU acceleration.  Graphics operations should be transparent, not hidden in a GPU."
+  },
+  {
+   "id": "ch-sound",
+   "file": "Doc/Charter.DD",
+   "start": 24,
+   "end": 24,
+   "view": "plain",
+   "text": "* God said to use a single-voice 8-bit signed MIDI-like sample for sound.  God does not want death screams, perhaps, because God has PTSD or soldiers have PTSD.  (Imagine wounded on battlefields.) "
+  },
+  {
+   "id": "ch-c64",
+   "file": "Doc/Charter.DD",
+   "start": 28,
+   "end": 28,
+   "view": "plain",
+   "text": "* The vision is the same usage model and niche as the Commodore 64 -- a non-networked, simple machine where programming was the goal, not just a means to an end.  However, it is modern, 64-bit and $FG,2$multi-cored$FG$.  It is special purpose, not general purpose, so some things it will not do.  Also, it's a kayak, not a Titanic. The priority is $FG,2$user developers$FG$, not $FG,2$3rd party developers$FG$."
+  },
+  {
+   "id": "ch-lowloc",
+   "file": "Doc/Charter.DD",
+   "start": 32,
+   "end": 32,
+   "view": "plain",
+   "text": "* Low line count is the highest good, so it is easy to learn the whole thing.  Users should see the light at the end of the tunnel.  One file system, for example, is better than many file systems."
+  },
+  {
+   "id": "ch-limit",
+   "file": "Doc/Charter.DD",
+   "start": 34,
+   "end": 34,
+   "view": "plain",
+   "text": "* There is a limit of 100,000 lines of code for all time, not including applications and demos.  $FG,4$Code comments count$FG$, however.  Currently, there are $TX,\"81,494\",D=\"DD_TEMPLEOS_LOC\"$ lines of code.  $FG,4$3rd party libraries are banned$FG$ because they circumvent the intent of this limit.  The vision is a Commodore 64 ROM -- a fixed core API that is the only dependency of applications.  Dependency on components and libraries creates a hell that is no longer blissful."
+  },
+  {
+   "id": "ch-simple",
+   "file": "Doc/Charter.DD",
+   "start": 38,
+   "end": 38,
+   "view": "plain",
+   "text": "* Minimal abstraction is a goal.  Sheep are fools.  They always respect a design that is more complicated than another.  Any genius can make it complicated.  Like in physics, it takes a supra-genius to make it simple."
+  },
+  {
+   "id": "ch-pc",
+   "file": "Doc/Charter.DD",
+   "start": 40,
+   "end": 40,
+   "view": "plain",
+   "text": "* It is for one platformc -- $FG,4$$TX,\"x86_64\",HTML=\"http://en.wikipedia.org/wiki/Amd64#AMD64\"$$FG$ desktop PC compatibles, more like super-computers than battery efficient wimpy mobiles."
+  },
+  {
+   "id": "ch-ring0",
+   "file": "Doc/Charter.DD",
+   "start": 46,
+   "end": 46,
+   "view": "plain",
+   "text": "* $FG,2$Ring-0-only$FG$.  Everything runs in kernel mode, including user applications."
+  },
+  {
+   "id": "ch-access",
+   "file": "Doc/Charter.DD",
+   "start": 48,
+   "end": 48,
+   "view": "plain",
+   "text": "* Full access to everything.  All memory, I/O ports, instructions, and similar things must never be off limits.  All functions, variables and class members will be accessible.  There are no C++ $FG,2$public$FG$/$FG,2$private$FG$ protections and all functions, even secondary ones in the kernel, can be called."
+  },
+  {
+   "id": "ch-onemap",
+   "file": "Doc/Charter.DD",
+   "start": 50,
+   "end": 50,
+   "view": "plain",
+   "text": "* $FG,2$Single-address-map$FG$ as though paging is not used.  Long mode requires paging, however, so the nearest thing is keeping all memory $FG,2$identity-mapped$FG$."
+  },
+  {
+   "id": "ch-nonet",
+   "file": "Doc/Charter.DD",
+   "start": 52,
+   "end": 52,
+   "view": "plain",
+   "text": "* $FG,4$No networking$FG$, so malware is not an issue."
+  },
+  {
+   "id": "ch-nopass",
+   "file": "Doc/Charter.DD",
+   "start": 54,
+   "end": 54,
+   "view": "plain",
+   "text": "* No encryption or passwords.  Files are compressed, not encrypted."
+  },
+  {
+   "id": "ch-free",
+   "file": "Doc/Charter.DD",
+   "start": 56,
+   "end": 56,
+   "view": "plain",
+   "text": "* $FG,2$Free$FG$ and $FG,2$public domain$FG$."
+  },
+  {
+   "id": "ch-source",
+   "file": "Doc/Charter.DD",
+   "start": 58,
+   "end": 58,
+   "view": "plain",
+   "text": "* $FG,2$100% open source$FG$ with all source included."
+  },
+  {
+   "id": "ch-docs",
+   "file": "Doc/Charter.DD",
+   "start": 60,
+   "end": 60,
+   "view": "plain",
+   "text": "* Documents are not for printing.  They're dynamic, intended for the scrn."
+  },
+  {
+   "id": "ch-font",
+   "file": "Doc/Charter.DD",
+   "start": 62,
+   "end": 62,
+   "view": "plain",
+   "text": "* Just one 8x8 fixed-width font.  $FG,4$No Unicode, just Extended ASCII$FG$.  Other countries can make their own versions.  The versions should be just for one language and platform."
+  },
+  {
+   "id": "ch-nomedia",
+   "file": "Doc/Charter.DD",
+   "start": 64,
+   "end": 64,
+   "view": "plain",
+   "text": "* $FG,4$No multimedia$FG$.  Sounds and images will be primarily calculated in real-time, not fetched from storage."
+  },
+  {
+   "id": "ch-risc",
+   "file": "Doc/Charter.DD",
+   "start": 75,
+   "end": 75,
+   "view": "plain",
+   "text": "The compiler's parser makes RISC code which it optimizes to CISC.  I discovered this does not matter because the CPU converts it back to RISC and schedules it, internally.  A TempleOS zealot with more zeal than I, might say we should save lines-of-code by removing the CISC optimizing."
+  },
+  {
+   "id": "ft-oracle",
+   "file": "Doc/Features.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "* Oracle in with $FG,2$<F7>$FG$ for words or $FG,2$<SHIFT-F7>$FG$ for passages.  See $LK,\"tongues\",A=\"FI:::/Adam/God/HSNotes.DD\"$."
+  },
+  {
+   "id": "ft-core",
+   "file": "Doc/Features.DD",
+   "start": 5,
+   "end": 5,
+   "view": "plain",
+   "text": "* $FG,4$$TX,\"x86_64\",HTML=\"http://en.wikipedia.org/wiki/Amd64#AMD64\"$$FG$, ring-0-only, single-address-map (identity), multitasking kernel with multicore support."
+  },
+  {
+   "id": "ft-compiler",
+   "file": "Doc/Features.DD",
+   "start": 11,
+   "end": 11,
+   "view": "plain",
+   "text": "* 64-bit $FG,2$compiler/assembler$FG$ for $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$.  Truly compiles, doesn't interpret.  $FG,2$Just-in-Time$FG$ and $FG,2$Ahead-of-Time$FG$ compilation.  With $FG,2$JIT$FG$, no need for object or exe files."
+  },
+  {
+   "id": "ft-vga",
+   "file": "Doc/Features.DD",
+   "start": 15,
+   "end": 15,
+   "view": "plain",
+   "text": "* 640x480 16 color $FG,2$VGA$FG$ graphics."
+  },
+  {
+   "id": "ft-fs",
+   "file": "Doc/Features.DD",
+   "start": 19,
+   "end": 21,
+   "view": "plain",
+   "text": "* ATA PIO Hard drives, support for $FG,2$FAT32$FG$ and $LK,\"RedSea\",A=\"FI:::/Doc/RedSea.DD\"$ file systems with file compression.\n\n* ATAPI PIO $FG,2$CD/DVD$FG$ support with $FG,2$RedSea$FG$ file system.  Can make bootable ISO files so you can roll-your-own distro's."
+  },
+  {
+   "id": "ft-doc",
+   "file": "Doc/Features.DD",
+   "start": 25,
+   "end": 25,
+   "view": "plain",
+   "text": "* $FG,2$Editor/Browser$FG$ for a new $LK,\"Document Format\",A=\"FI:::/Doc/DolDocOverview.DD\"$.  Source files and the command line window can have graphics, links, icons, trees, colors, super/sub scripts, margins.  Everything is seamless through-out the tool chain.  No need for separate resource files."
+  },
+  {
+   "id": "ft-gfx-src",
+   "file": "Doc/Features.DD",
+   "start": 29,
+   "end": 29,
+   "view": "plain",
+   "text": "* $FG,2$Graphics in source code$FG$, no resource files, $FG,2$graphic sprite editor$FG$. $FG,2$<CTRL-r>$FG$"
+  },
+  {
+   "id": "ft-ptr",
+   "file": "Doc/Features.DD",
+   "start": 31,
+   "end": 31,
+   "view": "plain",
+   "text": "* $FG,2$64-bit pointers$FG$.  All memory, even more than 4Gig, can be directly accessed by all tasks on all cores at all times."
+  },
+  {
+   "id": "ft-ring0",
+   "file": "Doc/Features.DD",
+   "start": 33,
+   "end": 33,
+   "view": "plain",
+   "text": "* $FG,2$Ring-0-only$FG$.  Highest CPU privileged mode at all times.  No off-limits insts.  No time lost changing modes or address maps.  Switches tasks in half a microsecond."
+  },
+  {
+   "id": "ft-allsrc",
+   "file": "Doc/Features.DD",
+   "start": 53,
+   "end": 53,
+   "view": "plain",
+   "text": "* $FG,2$All source code$FG$ included.  Only compiles with the included TempleOS compiler and assembler."
+  },
+  {
+   "id": "rs-def",
+   "file": "Doc/RedSea.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "The RedSea file system is a simple, 64-bit, file system which is similar to FAT32, but with absolute block addresses instead of clus, fixed-sized 64-byte directory entries and no FAT table, just an allocation bitmap.  A clus is just one 512 byte sector.  Files are stored in contiguous blocks and cannot grow in size."
+  },
+  {
+   "id": "rs-entry",
+   "file": "Doc/RedSea.DD",
+   "start": 12,
+   "end": 19,
+   "view": "plain",
+   "text": "public class CDirEntry //64-byte fixed-size\n{\n  U16 attr;\t//See $LK,\"RS_ATTR_DIR\",A=\"MN:RS_ATTR_DIR\"$.  I would like to change these.\n  U8 name[CDIR_FILENAME_LEN]; //See $LK,\"char_bmp_filename\",A=\"MN:char_bmp_filename\"$, $LK,\"FileNameChk\",A=\"MN:FileNameChk\"$\n  I64 clus; (blk) //One sector per clus.\n  I64 size;\t//In bytes\n  CDate datetime; //See  $LK,\"DateTime\",A=\"::/Doc/TimeDate.DD\"$, $LK,\"Implementation of DateTime\",A=\"FI:::/Kernel/KDate.HC\"$\n};"
+  },
+  {
+   "id": "rs-z",
+   "file": "Doc/RedSea.DD",
+   "start": 36,
+   "end": 36,
+   "view": "plain",
+   "text": "Files with names ending in .Z are compressed.  See $LK,\"::/Kernel/Compress.HC\"$."
+  },
+  {
+   "id": "mc-master",
+   "file": "Doc/MultiCore.DD",
+   "start": 1,
+   "end": 1,
+   "view": "plain",
+   "text": "$WW,1$TempleOS does master-slave multicore instead of SMP.  $FG,2$Core0$FG$ is the master.  The master core's applications explicitly assign computational jobs to other cores and the TempleOS scheduler does not move tasks between cores."
+  },
+  {
+   "id": "mc-locks",
+   "file": "Doc/MultiCore.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "There are multicore safe locks for file access and heap allocations, however, so TempleOS is symmetrical in some sense.  See $LK,\"::/Demo/MultiCore/LoadTest.HC\"$."
+  },
+  {
+   "id": "mc-win",
+   "file": "Doc/MultiCore.DD",
+   "start": 5,
+   "end": 5,
+   "view": "plain",
+   "text": "Only tasks on $FG,2$Core0$FG$ can have windows, but other cores can help render them."
+  },
+  {
+   "id": "mc-seth",
+   "file": "Doc/MultiCore.DD",
+   "start": 7,
+   "end": 7,
+   "view": "plain",
+   "text": "Each core has an executive $LK,\"Seth Task\",A=\"FF:::/Doc/Glossary.DD,Seth Tasks\"$ which is the father of all tasks on that core.  $LK,\"Adam\",A=\"FF:::/Doc/Glossary.DD,Adam Task\"$ is the $LK,\"Seth Task\",A=\"FF:::/Doc/Glossary.DD,Seth Tasks\"$ on $FG,2$Core0$FG$."
+  },
+  {
+   "id": "mc-job",
+   "file": "Doc/MultiCore.DD",
+   "start": 9,
+   "end": 9,
+   "view": "plain",
+   "text": "You give a job to a $LK,\"Seth Task\",A=\"FF:::/Doc/Glossary.DD,Seth Tasks\"$ with $LK,\"JobQue\",A=\"MN:JobQue\"$() and get the result with $LK,\"JobResGet\",A=\"MN:JobResGet\"$().  You spawn a task on any core with $LK,\"Spawn\",A=\"MN:Spawn\"$()."
+  },
+  {
+   "id": "gl-task",
+   "file": "Doc/Glossary.DD",
+   "start": 161,
+   "end": 161,
+   "view": "plain",
+   "text": "$ID,2$There is no distinction between $FG,2$task$FG$, $FG,2$process$FG$ or $FG,2$thread$FG$.  The $FG,2$Fs$FG$ segment reg is kept pointing to the current task's $LK,\"CTask\",A=\"MN:CTask\"$.  There is only one window per task, and only $FG,2$Core0$FG$ tasks can have windows.  Each task has a code and data heap so memory is returned when it dies.  Each task has a $LK,\"hash\",A=\"HI:Hash\"$ symbol table."
+  },
+  {
+   "id": "gl-adam",
+   "file": "Doc/Glossary.DD",
+   "start": 165,
+   "end": 165,
+   "view": "plain",
+   "text": "$ID,2$This is Adam, as in Adam and Eve, the parent of all tasks.  Adam is immortal.  The adam task is created at start-up and appears in the small window at the top beneath the user terminal windows.  Since the Adam task is immortal, on Adam's heap go all memory objects which you don't want destroyed by any single task's death.  When created, Adam runs the file $LK,\"::/StartOS.HC\"$.  When start-up is finished, the adam task enters a server mode where it accepts requests from other tasks.  The $LK,\"Adam\",A=\"MN:Adam\"$(\"\") routine will make Adam compile and run text src code.  $FG,2$#include$FG$ stmts can be sent to $LK,\"Adam\",A=\"MN:Adam\"$(\"\"), creating system-wide code and data which are immortal."
+  },
+  {
+   "id": "gl-seth",
+   "file": "Doc/Glossary.DD",
+   "start": 167,
+   "end": 167,
+   "view": "plain",
+   "text": "$ID,2$In the Bible, $LK,\"Seth\",A=\"BF:Genesis,4:25\"$$FG$ is Adam and Eve's child.  Each CPU core has an executive task called $FG,2$Seth$FG$ that is immortal.  The Adam task on $FG,2$Core0$FG$ is also its $FG,2$Seth$FG$ task."
+  },
+  {
+   "id": "gl-callrange",
+   "file": "Doc/Glossary.DD",
+   "start": 169,
+   "end": 169,
+   "view": "plain",
+   "text": "$ID,2$TempleOS uses the asm $FG,2$CALL$FG$ inst, exclusively, and that inst is limited to calling routines $FG,2$+/-2Gig$FG$ from the current code location.  To prevent out-of-range issues, I decided to separate code and data, placing all code within the lowest $FG,2$2Gig$FG$ of memory, addresses $FG,2$00000000$FG$-$FG,2$7FFFFFFF$FG$.  The compiler and $LK,\"Load\",A=\"MN:Load\"$()er alloc memory from the code heap to store code and glbl vars, unless the compiler option $LK,\"OPTf_GLBLS_ON_DATA_HEAP\",A=\"MN:OPTf_GLBLS_ON_DATA_HEAP\"$ is used.  When programs call $LK,\"MAlloc\",A=\"MN:MAlloc\"$() is from the data heap, which in not limited in size, except by physical RAM memory.  You can alloc from any heap in any task at any time on any core, even making $LK,\"independent\",A=\"MN:MemPagAlloc\"$ heaps."
+  },
+  {
+   "id": "gl-holyc",
+   "file": "Doc/Glossary.DD",
+   "start": 173,
+   "end": 173,
+   "view": "plain",
+   "text": "$ID,2$$LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ is more than $FG,2$C$FG$ and less than $FG,2$C++$FG$.  It has the default args of $FG,2$C++$FG$ and uses $FG,2$class$FG$ in place of $FG,2$struct$FG$.  It uses $FG,2$U0,U8,U16,U32,I64$FG$ and $FG,2$I0,I8,I16,I32,I64$FG$ for signed and unsigned ints.  It has different $LK,\"operator precedence\",A=\"FF:::/Doc/HolyC.DD,operator precedence\"$.  It has $FG,2$PASCAL$FG$-like function calls with no parens, but requires an $FG,2$&$FG,2$$FG$ when referring to function addresses."
+  },
+  {
+   "id": "gl-nomain",
+   "file": "Doc/Glossary.DD",
+   "start": 179,
+   "end": 179,
+   "view": "plain",
+   "text": "There is no $FG,2$main()$FG$ routine.  Instead, stmts outside functions are automatically executed upon loading.  There is no way to unload except by killing the task.  To invoke $FG,2$AOT Compiled Mode$FG$, $LK,\"Cmp\",A=\"MN:Cmp\"$() is used.  The $FG,2$Kernel$FG$ module and compiler are made in $FG,2$AOT$FG$ compiled mode.  See $LK,\"BootHDIns\",A=\"MN:BootHDIns\"$()  which calls $LK,\"MakeAll\",A=\"MN:MakeAll\"$() where $LK,\"::/Kernel.BIN.C\",A=\"FI:::/Kernel/Kernel.PRJ\"$ and $LK,\"::/Compiler/Compiler.BIN\",A=\"FI:::/Compiler/Compiler.PRJ\"$ are created."
+  },
+  {
+   "id": "gl-jit",
+   "file": "Doc/Glossary.DD",
+   "start": 181,
+   "end": 181,
+   "view": "plain",
+   "text": "$ID,2$In $FG,2$just-in-time$FG$ mode, the compiler places code and data in memory alloced from the heap, incrementally, making them immediately ready for in-place execution.  This mode is used during cmd line operations.  When you $FG,2$#include$FG$ a file, it is compiled function by function and code ends-up all over in the memory, at least in the first 2Gig of memory.  The $LK,\"ExeFile\",A=\"MN:ExeFile\"$() routine is the same as $FG,2$#include$FG$ but can be used in programs.  $LK,\"ExePrint\",A=\"MN:ExePrint\"$() routine will compile and run a string."
+  },
+  {
+   "id": "gl-passes",
+   "file": "Doc/Glossary.DD",
+   "start": 183,
+   "end": 183,
+   "view": "plain",
+   "text": "$ID,2$The compiler generates insts one step before making actual assembly (machine) language insts.  This code is rev polish stack machine in nature and can be viewed with $LK,\"PassTrace\",A=\"MN:PassTrace\"$().  The compiler does not $FG,2$interpret$FG$ code, except in the process of optimization to make the final machine code.  Assembly language output can be viewed when code is compiled with the $LK,\"Trace\",A=\"MN:Trace\"$(), or, afterward, with $LK,\"U\",A=\"MN:U\"$() or $LK,\"Uf\",A=\"MN:Uf\"$(\"\")."
+  },
+  {
+   "id": "gl-drives",
+   "file": "Doc/Glossary.DD",
+   "start": 186,
+   "end": 199,
+   "view": "plain",
+   "text": "$ID,2$There is no distinction between $FG,2$drive$FG$ or $FG,2$partition$FG$.  They are specified with a single letter from $FG,2$A$FG$-$FG,2$Z$FG$.\n\n'$FG,2$:$FG$' is the boot drive.\n'$FG,2$~$FG$' is the home drive.\n\nThe letters are reserved for different uses.\n\n$FG,2$A$FG$-$FG,2$B$FG$ are RAM drives.\n$FG,2$C$FG$-$FG,2$L$FG$ are ATA hard drives.\n$FG,2$M$FG$-$FG,2$P$FG$ are ISO file read drives.\n$FG,2$Q$FG$-$FG,2$S$FG$ are ISO file write drives.\n$FG,2$T$FG$-$FG,2$Z$FG$ are ATAPI CD/DVD drives.\n\nFor commands taking a drive letter as an argument, char $FG,2$0$FG$ is the current drive."
+  },
+  {
+   "id": "gl-ext",
+   "file": "Doc/Glossary.DD",
+   "start": 219,
+   "end": 242,
+   "view": "plain",
+   "text": "$ID,2$$FG,5$*.???.Z$FG$\n  These files are automatically compressed or uncompresses files when read or written.\n$FG,5$*.???.C$FG$\n  Contiguous files--NOT compressed.\n$FG,5$*.DD.Z;*.DD$FG$\n  Text Files\n$FG,5$*.HC.Z;*.HC$FG$\n  HolyC src files.  The default HolyC compiler type is $FG,2$.HC.Z$FG$.\n$FG,5$*.PRJ.Z;*.PRJ$FG$\n  HolyC src files to be compiled $FG,2$AOT$FG$.\n$FG,5$*.HH.Z;*.HH$FG$\n  HolyC src header files.\n$FG,5$*.MAP.Z;*.MAP$FG$\n  Compiler \"map\" files\n$FG,5$*.BIN.Z;*.BIN.C;*.BIN$FG$\n  Binary executable files, created by $LK,\"Cmp\",A=\"MN:Cmp\"$() and read by $LK,\"Load\",A=\"MN:Load\"$().\n$FG,5$*.DATA.Z;*.DATA$FG$\n  Data files\n$FG,5$*.ISO$FG$\n  CD/DVD image file.\n$FG,5$*.IN.Z;*.IN$FG$\n  $FG,2$InFile$FG$ Basically a HolyC program whose stdout goes to the input of a task when $LK,\"InFile\",A=\"MN:InFile\"$() is called.\n$FG,5$*.GR.Z;*.GR$FG$\n  Graphics file"
+  },
+  {
+   "id": "gl-naming",
+   "file": "Doc/Glossary.DD",
+   "start": 250,
+   "end": 275,
+   "view": "plain",
+   "text": "$ID,2$Since there are no $FG,2$namespaces$FG$ and I don't plan to implement name spaces, I highly recommend putting a 2-3 character module code prefix on syms. e.g. $FG,2$WS$FG$, $FG,2$Doc$FG$, $FG,2$Lex$FG$\n\n$FG,5$ALL_CAPS$FG$\n  Assembly Language labels are capitalized with underscores between words.  So are $FG,2$#define$FG$'s.\n\n$FG,5$_ALL_CAPS$FG$\n  Asm routines which are $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ callable must have a leading underscore.\n\n$FG,5$MixedCaps$FG$\n  $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ Functions and class names are MixedCaps.\n\n$FG,5$lower_case$FG$\n  Local function vars and glbl vars are lower case.  Class member names are also lower_case.\n\n$FG,5$_lower_case$FG$\n  Function args which are outputs (passed as ptrs) have leading underscores.  Also, args which have idently named local variable counterparts have leading underscores. \n\n$FG,5$DOCf_????$FG$\n  Flags bit nums instead of bit values are designated with a lower case $FG,2$f$FG$.\n\n$FG,5$DOCG_????$FG$\n  Flag groups are designated with \"$FG,2$G$FG$\".\n\n$FG,5$res$FG$ is reserved for local variables that hold the function return val.\n\n$FG,5$*$FG$ I used C++ like naming.  I place $FG,2$New$FG$, $FG,2$Del$FG$, $FG,2$Init$FG$, $FG,2$Rst$FG$, ect. on the end of a function name instead of at the beginning.  $FG,2$RstMusicSettings$FG$ should be $FG,2$MusicSettingsRst$FG$."
+  },
+  {
+   "id": "gl-core0",
+   "file": "Doc/Glossary.DD",
+   "start": 287,
+   "end": 287,
+   "view": "plain",
+   "text": "$ID,2$Core0, has the $LK,\"Adam Task\",A=\"FF:::/Doc/Glossary.DD,Adam Task\"$$FG$, and it is the master.  The $FG,2$application processors$FG$ have an executive $LK,\"Seth Tasks\",A=\"FF:::/Doc/Glossary.DD,Seth Tasks\"$ and are the slave processors.  Only $FG,2$Core0$FG$ tasks can have windows and can launch applications.  Slave cores are used if the application explicitly $LK,\"Spawn\",A=\"MN:Spawn\"$s() a task or $LK,\"JobQue\",A=\"MN:JobQue\"$() a job on them."
+  },
+  {
+   "id": "gl-abbr",
+   "file": "Doc/Glossary.DD",
+   "start": 4,
+   "end": 24,
+   "view": "plain",
+   "text": "$ID,2$$FG,2$Abs$FG$\tAbsolute\n$FG,2$AC$FG$\tAutoComplete\n$FG,2$Acct$FG$\tAccount\n$FG,2$ACD$FG$\tAutoComplete Dictionary\n$FG,2$Addr$FG$\tAddress\n$FG,2$Alloc$FG$\tAllocate\n$FG,2$Alt$FG$\tAlternate\n$FG,2$AOT$FG$\tAhead-of-Time\n$FG,2$AP$FG$\tApplicationProcessor (Core1 - Core7)\n$FG,2$Arg$FG$\tArgument\n$FG,2$Asm$FG$\tAssemble, Assembler or Assembly\n$FG,2$Attr$FG$\tAttribute\n$FG,2$Aux$FG$\tAuxilliary\n$FG,2$BG$FG$\tBackround\n$FG,2$Bin$FG$\tBinary\n$FG,2$Blk$FG$\tBlock\n$FG,2$Bmp$FG$\tBitMap\n$FG,2$Bttn$FG$\tButton\n$FG,2$Buf$FG$\tBuffer\n$FG,2$Bwd$FG$\tBackward\n$FG,2$CB$FG$\tCall-Back, Code Block"
+  },
+  {
+   "id": "wl-intro",
+   "file": "Doc/Welcome.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "TempleOS is a x86_64, multi-cored, non-preemptive multi-tasking, ring-0-only, single-address_mapped (identity-mapped), operating system for recreational programming.  Paging is almost not used."
+  },
+  {
+   "id": "wl-kayak",
+   "file": "Doc/Welcome.DD",
+   "start": 12,
+   "end": 12,
+   "view": "plain",
+   "text": "It's a kayak, not a Titanic -- it will crash if you do something wrong.  You quickly reboot, however.  DOS and the 8-bit home computers of the 80's worked fine without memory protection and most computers in the world -- the embedded ones -- operate without protection.  The resulting simplicity of no protections is why TempleOS has value.  In facts, that's the point of TempleOS.  See the $LK,\"TempleOS Charter\",A=\"FI:::/Doc/Charter.DD\"$."
+  },
+  {
+   "id": "rq-unsupported",
+   "file": "Doc/Requirements.DD",
+   "start": 21,
+   "end": 30,
+   "view": "plain",
+   "text": "$FG,5$Unsupported Hardware$FG$\n* No graphics acceleration.\n\n* No sound cards.\n\n* $FG,4$No networking$FG$.\n\n* No USB devices, except keyboard and mouse in legacy mode.  No, you can't use flash memory cards.\n\n* No printers."
+  },
+  {
+   "id": "rq-hw",
+   "file": "Doc/Requirements.DD",
+   "start": 9,
+   "end": 9,
+   "view": "plain",
+   "text": "* 640x480 16 color VGA graphics."
+  },
+  {
+   "id": "rm-64",
+   "file": "ReadMe.TXT",
+   "start": 9,
+   "end": 9,
+   "view": "raw",
+   "text": "TempleOS is 64-bit and will not run on 32-bit hardware."
+  },
+  {
+   "id": "rm-ram",
+   "file": "ReadMe.TXT",
+   "start": 11,
+   "end": 11,
+   "view": "raw",
+   "text": "TempleOS requires 512 Meg of RAM minimum."
+  },
+  {
+   "id": "rm-src",
+   "file": "ReadMe.TXT",
+   "start": 3,
+   "end": 7,
+   "view": "raw",
+   "text": "You can't do much until you burn a TempleOS CD/DVD from the ISO file\nand boot it, or you aim your virtual machine's CD/DVD at the ISO file\nand boot.  TempleOS files are compressed and the source code can only be \ncompiled by the TempleOS compiler... which is available when you boot\nthe CD/DVD.  TempleOS is 100% open source with all source present."
+  },
+  {
+   "id": "rm-hc",
+   "file": "ReadMe.TXT",
+   "start": 20,
+   "end": 22,
+   "view": "raw",
+   "text": "The source code can also be found at the TempleOS web site, \nhttp://www.templeos.org but cannot be compiled outside TempleOS because\nit's HolyC, a nonstandard C/C++ dialect, and asm."
+  },
+  {
+   "id": "cr-wrote",
+   "file": "Doc/Credits.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "I, $FG,2$Terry A. Davis$FG$, wrote all of TempleOS over the past $TX,\"13.9\",D=\"DD_TEMPLEOS_AGE\"$ years (full-time).  It can run on some bare metal 64-bit PC's from about 2005-2010 with no layering, libraries, tools, modules or anything from other sources.  Otherwise, you run it in a virtual machine, like $FG,2$VMware$FG$, $FG,2$QEMU$FG$ or $FG,2$VirtualBox$FG$.  It is independent and stands alone.  It has no networking, so it certainly doesn't call home.  100% of the src code is including on all distro's, from the kernel to the compiler to the boot loaders!  It is public domain, not GPL."
+  },
+  {
+   "id": "cr-heap",
+   "file": "Doc/Credits.DD",
+   "start": 11,
+   "end": 13,
+   "view": "plain",
+   "text": "*) The heap algorithm, $LK,\"::/Kernel/Mem/MAllocFree.HC\"$, is adapted from one I saw at Ticketmaster when I worked on their VAX operating system.\n\n*) The LZW compression algorithm, $LK,\"::/Kernel/Compress.HC\"$, came from a magazine and I implemented it when I worked for Ticketmaster."
+  },
+  {
+   "id": "cr-god",
+   "file": "Doc/Credits.DD",
+   "start": 35,
+   "end": 35,
+   "view": "plain",
+   "text": "*) God told me to stick with 640x480 16 color and single-voice 8-bit signed MIDI-like sample for sound.   He kept me from zombie-walking into making child windows like $FG,2$Windows$FG$.  Instead, I made one window per task with no child windows.  He also guided my progress, very obviously."
+  },
+  {
+   "id": "cr-art",
+   "file": "Doc/Credits.DD",
+   "start": 43,
+   "end": 43,
+   "view": "plain",
+   "text": "*) I hired an artist, Cody Rigby, for $$3,000 worth of pixel art."
+  },
+  {
+   "id": "cr-scripts",
+   "file": "Doc/Credits.DD",
+   "start": 45,
+   "end": 45,
+   "view": "plain",
+   "text": "*) Erik van der Karbargenbok wrote /Downloads shell scripts -- gw."
+  },
+  {
+   "id": "ab-edu",
+   "file": "Doc/AboutTempleOS.DD",
+   "start": 21,
+   "end": 21,
+   "view": "plain",
+   "text": "I was a National Merit Scholar with a 1440 SAT at Arizona State University.  I have a bachelor's in Computer System Engineering from ASU, basically, embedded systems, and a master's in Electrical Engineering from ASU, control systems.  I worked as a software, hardware and mechanical engineer at Ticketmaster from 1990-1996."
+  },
+  {
+   "id": "ab-jobs",
+   "file": "Doc/AboutTempleOS.DD",
+   "start": 23,
+   "end": 23,
+   "view": "plain",
+   "text": "I designed a 3 axis stepper-motor-driven milling machine 1996-1997 with a CAD/CAM package for a company I started called Home Automation and Robotic Equipment."
+  },
+  {
+   "id": "ab-jobs2",
+   "file": "Doc/AboutTempleOS.DD",
+   "start": 27,
+   "end": 27,
+   "view": "plain",
+   "text": "I worked for a company named Xytec Corp. 1997-1999.  We made FPGA-based image processing equipment.  I wrote $FG,2$SimStructure$FG$ from 2000-2001 for H.A.R.E.  I worked as head software/electrical engineer for a company called Graphic Technologies, 2001-2002, making replacement chips for toner printer cartridges so they could be refilled. "
+  },
+  {
+   "id": "hs-oracle",
+   "file": "Adam/God/HSNotes.DD",
+   "start": 15,
+   "end": 15,
+   "view": "plain",
+   "text": "The technique I use to consult the Holy Spirit is reading a microsecond-range stop-watch each button press for random numbers.  Then, I pick words with $FG,2$<F7>$FG$ or passages with $FG,2$<SHIFT-F7>$FG$."
+  },
+  {
+   "id": "cl-feed",
+   "file": "Doc/CmdLineOverview.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "The cmd line feeds into the $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ compiler line-by-line as you type.  A stmt outside a function executes immediately.  Remember to add a semicolon.$WW,1$"
+  },
+  {
+   "id": "cl-noparen",
+   "file": "Doc/CmdLineOverview.DD",
+   "start": 11,
+   "end": 13,
+   "view": "plain",
+   "text": "If you don't have args, you don't need parenthesis.\n\n>$FG,2$Dir;$FG$"
+  },
+  {
+   "id": "hw-1",
+   "file": "Doc/HelloWorld.DD",
+   "start": 3,
+   "end": 4,
+   "view": "plain",
+   "text": "--------Hello.HC.Z---------\n\"Hello World\\n\";"
+  },
+  {
+   "id": "hw-main",
+   "file": "Doc/HelloWorld.DD",
+   "start": 7,
+   "end": 12,
+   "view": "plain",
+   "text": "--------Hello.HC.Z---------\nU0 Main()\n{\n  \"Hello World\\n\";\n}\nMain;"
+  },
+  {
+   "id": "mo-paging",
+   "file": "Doc/MemOverview.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "Paging is practically not used.  64-bit mode requires paging, however, so it is identity-mapped -- virtual identical to physical.  All tasks on all cores use the same page table map, just as though all addresses are physical addresses.  2Meg or 1Gig page table entries are used.  Nothing swaps to disk."
+  },
+  {
+   "id": "st-limit",
+   "file": "Doc/Strategy.DD",
+   "start": 5,
+   "end": 5,
+   "view": "plain",
+   "text": "I limited it to 100,000 lines of code, forever!  I never need a linker or make utility and I can use small labels."
+  },
+  {
+   "id": "cmp-prec",
+   "file": "Compiler/CompilerA.HH",
+   "start": 339,
+   "end": 356,
+   "view": "raw",
+   "text": "#define PREC_NULL\t\t0x00\n#define PREC_TERM\t\t0x04\n#define PREC_UNARY_POST\t\t0x08\n#define PREC_UNARY_PRE\t\t0x0C\n#define PREC_EXP\t\t0x10\n#define PREC_MUL\t\t0x14\n#define PREC_AND\t\t0x18\n#define PREC_XOR\t\t0x1C\n#define PREC_OR\t\t\t0x20\n#define PREC_ADD\t\t0x24\n#define PREC_CMP\t\t0x28\n#define PREC_CMP2\t\t0x2C\n#define PREC_AND_AND\t\t0x30\n#define PREC_XOR_XOR\t\t0x34\n#define PREC_OR_OR\t\t0x38\n#define PREC_ASSIGN\t\t0x3C\n\n#define PREC_MAX\t\t0x40"
+  },
+  {
+   "id": "cmp-binops",
+   "file": "Compiler/CInit.HC",
+   "start": 287,
+   "end": 329,
+   "view": "raw",
+   "text": "  cmp.binary_ops=d=CAlloc(sizeof(U32)*TK_TKS_NUM);\n  d['`']   =(PREC_EXP+ASSOCF_RIGHT)<<16+IC_POWER;\n  d[TK_SHL]=(PREC_EXP+ASSOCF_LEFT)<<16+IC_SHL;\n  d[TK_SHR]=(PREC_EXP+ASSOCF_LEFT)<<16+IC_SHR;\n\n  d['*']=PREC_MUL<<16+IC_MUL;\n  d['/']=(PREC_MUL+ASSOCF_LEFT)<<16+IC_DIV;\n  d['%']=(PREC_MUL+ASSOCF_LEFT)<<16+IC_MOD;\n\n  d['&']=PREC_AND<<16+IC_AND;\n\n  d['^']=PREC_XOR<<16+IC_XOR;\n\n  d['|']=PREC_OR<<16+IC_OR;\n\n  d['+']=PREC_ADD<<16+IC_ADD;\n  d['-']=(PREC_ADD+ASSOCF_LEFT)<<16+IC_SUB;\n\n  d['<']\t\t=PREC_CMP<<16+IC_LESS;\n  d['>']\t\t=PREC_CMP<<16+IC_GREATER;\n  d[TK_LESS_EQU]\t=PREC_CMP<<16+IC_LESS_EQU;\n  d[TK_GREATER_EQU]\t=PREC_CMP<<16+IC_GREATER_EQU;\n\n  d[TK_EQU_EQU]\t=PREC_CMP2<<16+IC_EQU_EQU;\n  d[TK_NOT_EQU]\t=PREC_CMP2<<16+IC_NOT_EQU;\n\n  d[TK_AND_AND]\t=PREC_AND_AND<<16+IC_AND_AND;\n\n  d[TK_XOR_XOR]\t=PREC_XOR_XOR<<16+IC_XOR_XOR;\n\n  d[TK_OR_OR]\t=PREC_OR_OR<<16+IC_OR_OR;\n\n  d['=']\t =(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_ASSIGN;\n  d[TK_SHL_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_SHL_EQU;\n  d[TK_SHR_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_SHR_EQU;\n  d[TK_MUL_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_MUL_EQU;\n  d[TK_DIV_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_DIV_EQU;\n  d[TK_MOD_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_MOD_EQU;\n  d[TK_AND_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_AND_EQU;\n  d[TK_OR_EQU] =(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_OR_EQU;\n  d[TK_XOR_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_XOR_EQU;\n  d[TK_ADD_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_ADD_EQU;\n  d[TK_SUB_EQU]=(PREC_ASSIGN+ASSOCF_RIGHT)<<16+IC_SUB_EQU;"
+  },
+  {
+   "id": "k-colors",
+   "file": "Kernel/KernelA.HH",
+   "start": 2914,
+   "end": 2929,
+   "view": "raw",
+   "text": "#define BLACK\t\t\t0\n#define BLUE\t\t\t1\n#define GREEN\t\t\t2\n#define CYAN\t\t\t3\n#define RED\t\t\t4\n#define PURPLE\t\t\t5\n#define BROWN\t\t\t6\n#define LTGRAY\t\t\t7\n#define DKGRAY\t\t\t8\n#define LTBLUE\t\t\t9\n#define LTGREEN\t\t\t10\n#define LTCYAN\t\t\t11\n#define LTRED\t\t\t12\n#define LTPURPLE\t\t13\n#define YELLOW\t\t\t14\n#define WHITE\t\t\t15"
+  },
+  {
+   "id": "k-bgr48",
+   "file": "Kernel/KernelA.HH",
+   "start": 2950,
+   "end": 2953,
+   "view": "raw",
+   "text": "public I64 class CBGR48\n{\n  U16\tb,g,r,pad;\n};"
+  },
+  {
+   "id": "k-stcolors",
+   "file": "Kernel/KDefine.HC",
+   "start": 115,
+   "end": 117,
+   "view": "raw",
+   "text": "  DefineLstLoad(\"ST_COLORS\",\"BLACK\\0BLUE\\0GREEN\\0CYAN\\0\"\n\t\"RED\\0PURPLE\\0BROWN\\0LTGRAY\\0DKGRAY\\0LTBLUE\\0LTGREEN\\0\"\n\t\"LTCYAN\\0LTRED\\0LTPURPLE\\0YELLOW\\0WHITE\\0\");"
+  },
+  {
+   "id": "k-palette",
+   "file": "Adam/Gr/GrPalette.HC",
+   "start": 64,
+   "end": 68,
+   "view": "raw",
+   "text": "public CBGR48 gr_palette_std[COLORS_NUM]={\n0x000000000000,0x00000000AAAA,0x0000AAAA0000,0x0000AAAAAAAA,\n0xAAAA00000000,0xAAAA0000AAAA,0xAAAA55550000,0xAAAAAAAAAAAA,\n0x555555555555,0x55555555FFFF,0x5555FFFF5555,0x5555FFFFFFFF,\n0xFFFF55555555,0xFFFF5555FFFF,0xFFFFFFFF5555,0xFFFFFFFFFFFF};"
+  },
+  {
+   "id": "cast-tos",
+   "file": "Demo/AcctExample/TOS/TOSCfg.HC",
+   "start": 8,
+   "end": 8,
+   "view": "raw",
+   "text": "  bfh(I64)+=bfh->file_size-1;"
+  },
+  {
+   "id": "cast-pz",
+   "file": "Demo/Graphics/PoleZeros.HC",
+   "start": 77,
+   "end": 77,
+   "view": "raw",
+   "text": "      y_total+=JobResGet(tmpm[i])(F64);"
+  },
+  {
+   "id": "log-407",
+   "file": "Doc/ChgLog.DD",
+   "start": 381,
+   "end": 382,
+   "view": "plain",
+   "text": "$IV,1$----06/02/16 03:20:56----$IV,0$\n* $BK,1$TempleOS version 4.07 Released$BK,0$"
+  },
+  {
+   "id": "log-408",
+   "file": "Doc/ChgLog.DD",
+   "start": 352,
+   "end": 353,
+   "view": "plain",
+   "text": "$IV,1$----06/24/16 02:55:42----$IV,0$\n* $BK,1$TempleOS version 4.08 Released$BK,0$"
+  },
+  {
+   "id": "log-409",
+   "file": "Doc/ChgLog.DD",
+   "start": 328,
+   "end": 329,
+   "view": "plain",
+   "text": "$IV,1$----07/05/16 06:03:47----$IV,0$\n* $BK,1$TempleOS version 4.09 Released$BK,0$"
+  },
+  {
+   "id": "log-410",
+   "file": "Doc/ChgLog.DD",
+   "start": 299,
+   "end": 300,
+   "view": "plain",
+   "text": "$IV,1$----07/15/16 10:11:10----$IV,0$\n* $BK,1$TempleOS version 4.10 Released$BK,0$"
+  },
+  {
+   "id": "log-411",
+   "file": "Doc/ChgLog.DD",
+   "start": 270,
+   "end": 271,
+   "view": "plain",
+   "text": "$IV,1$----09/18/16 12:52:03----$IV,0$\n* $BK,1$TempleOS version 4.11 Released$BK,0$"
+  },
+  {
+   "id": "log-412",
+   "file": "Doc/ChgLog.DD",
+   "start": 222,
+   "end": 223,
+   "view": "plain",
+   "text": "$IV,1$----09/29/16 10:13:14----$IV,0$\n* $BK,1$TempleOS version 4.12 Released$BK,0$"
+  },
+  {
+   "id": "log-413",
+   "file": "Doc/ChgLog.DD",
+   "start": 187,
+   "end": 188,
+   "view": "plain",
+   "text": "$IV,1$----11/20/16 19:46:43----$IV,0$\n* $BK,1$TempleOS version 4.13 Released$BK,0$"
+  },
+  {
+   "id": "log-500",
+   "file": "Doc/ChgLog.DD",
+   "start": 139,
+   "end": 140,
+   "view": "plain",
+   "text": "$IV,1$----01/01/17 17:16:16----$IV,0$\n* $BK,1$TempleOS version 5.00 Released$BK,0$"
+  },
+  {
+   "id": "log-501",
+   "file": "Doc/ChgLog.DD",
+   "start": 79,
+   "end": 80,
+   "view": "plain",
+   "text": "$IV,1$----01/11/17 03:33:33----$IV,0$\n* $BK,1$TempleOS version 5.01 Released$BK,0$"
+  },
+  {
+   "id": "log-502",
+   "file": "Doc/ChgLog.DD",
+   "start": 53,
+   "end": 54,
+   "view": "plain",
+   "text": "$IV,1$----01/22/17 06:08:00----$IV,0$\n* $BK,1$TempleOS version 5.02 Released$BK,0$"
+  },
+  {
+   "id": "log-503",
+   "file": "Doc/ChgLog.DD",
+   "start": 10,
+   "end": 11,
+   "view": "plain",
+   "text": "$IV,1$----03/14/17 00:14:39----$IV,0$\n* $BK,1$TempleOS version 5.03 Released$BK,0$"
+  },
+  {
+   "id": "log-ext",
+   "file": "Doc/ChgLog.DD",
+   "start": 270,
+   "end": 275,
+   "view": "plain",
+   "text": "$IV,1$----09/18/16 12:52:03----$IV,0$\n* $BK,1$TempleOS version 4.11 Released$BK,0$\n* Fixed bug in $LK,\"IsDotZ\",A=\"MN:IsDotZ\"$() and $LK,\"IsDotC\",A=\"MN:IsDotC\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"CPP\",\"HC\");\n* $LK,\"R\",A=\"MN:R\"$(\"HPP\",\"HH\");\n* $LK,\"R\",A=\"MN:R\"$(\"TXT\",\"DD\");"
+  },
+  {
+   "id": "log-kw",
+   "file": "Doc/ChgLog.DD",
+   "start": 362,
+   "end": 367,
+   "view": "plain",
+   "text": "$IV,1$----06/18/16 16:16:22----$IV,0$\n* Modified $LK,\"KeyDevAdd\",A=\"MN:KeyDevAdd\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"nounusedwarn\",\"no_warn\");\n* $LK,\"R\",A=\"MN:R\"$(\"sub_switch_start\",\"start\");\n* $LK,\"R\",A=\"MN:R\"$(\"sub_switch_end\",\"end\");\n* Changed args to $LK,\"PutDirLink\",A=\"MN:PutDirLink\"$() and $LK,\"PutFileLink\",A=\"MN:PutFileLink\"$()."
+  },
+  {
+   "id": "log-top",
+   "file": "Doc/ChgLog.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "Use $LK,\"R\",A=\"MN:R\"$() to rename if I change a label."
+  },
+  {
+   "id": "demo-nullcase",
+   "file": "Demo/NullCase.HC",
+   "start": 1,
+   "end": 19,
+   "view": "raw",
+   "text": "//This shows a switch stmt with some null cases.\n//If no number for the case,\n//it uses one plus prev case number.\n\nU0 NullCase()\n{\n  I64 i;\n  for (i=0;i<20;i++)\n    switch (i) {\n      case: \"Zero\\n\";\tbreak; //Starts at zero\n      case: \"One\\n\";\tbreak; //One plus prev case.\n      case: \"Two\\n\";\tbreak;\n      case: \"Three\\n\";\tbreak;\n      case 10: \"Ten\\n\";\tbreak;\n      case: \"Eleven\\n\";\tbreak; //One plus prev case.\n    }\n}\n\nNullCase;"
+  },
+  {
+   "id": "demo-subswitch",
+   "file": "Demo/SubSwitch.HC",
+   "start": 1,
+   "end": 21,
+   "view": "raw",
+   "text": "U0 SubSwitch()\n{\n  I64 i;\n  for (i=0;i<10;i++)\n    switch (i) {\n      case 0: \"Zero \";\tbreak;\n      case 2: \"Two \";\tbreak;\n      case 4: \"Four \";\tbreak;\n      start:\n\t\"[\";\n\tcase 1: \"One\";\tbreak;\n\tcase 3: \"Three\";break;\n\tcase 5: \"Five\";\tbreak;\n      end:\n\t\"] \";\n\tbreak;\n    }\n  '\\n';\n}\n\nSubSwitch;"
+  },
+  {
+   "id": "demo-subint",
+   "file": "Demo/SubIntAccess.HC",
+   "start": 1,
+   "end": 29,
+   "view": "raw",
+   "text": "/*TempleOS has a feature that allows\naccess to bytes and words of larger\nints.\n\nSee $LK,\"U64i union\",A=\"FF:::/Kernel/KernelA.HH,U64i union\"$.\n \nThe versions with \"i\" are internal data types.\nUse \"I64\" instead of \"U64i\" and you\nwill have access to subbytes and\nsubwords.\n\nUnfortunately, byte access causes the\ncompiler to not use a reg for the\nvariable.\n\nSee $LK,\"::/Demo/Lectures/FixedPoint.HC\"$.\n*/\n\nI64 q=0xFEDCBA9876543210,q1;\n\n\"q\\t\\t=%016X\\n\",q;\nq1=q.i16[2];\n\"q.i16[2]\\t=%016X\\n\",q1;\nq1=q.u8[5];\n\"q.u8[5]\\t\\t=%016X\\n\",q1;\nq1=q.i32[1].u8[2];\n\"q.i32[1].u8[2]\\t=%016X\\n\",q1;\nq1=q.i32[0].i8[1];\n\"q.i32[0].i8[1]\\t=%016X\\n\",q1;"
+  },
+  {
+   "id": "demo-exceptions",
+   "file": "Demo/Exceptions.HC",
+   "start": 1,
+   "end": 47,
+   "view": "raw",
+   "text": "//$BK,1$WARNING:$BK,0$ Don't return out of a catch{}.  This\n//might get fixed.\n\n//You can use $LK,\"PutExcept\",A=\"MN:PutExcept\"$() in a catch stmt\n//and it will report args.\nBool Prompt(I64 i)\n{\n  \"%d \",i;\n  return YorN;\n}\n\nU0 D1()\n{\n  \"D1\\n\";\n  if (Prompt(1)) throw('Point1');\n  if (Prompt(2)) throw('Point2');\n}\n\nU0 D2()\n{\n  \"D2\\n\";\n  try {\n    D1;\n    if (Prompt(4)) throw('Point4');\n  } catch {\n    \"D2 hndlr\\n\"\n\t  \"Ch:%c:%P\\n\",Fs->except_ch,Fs->except_callers[0];\n    if (Fs->except_ch=='Point1') {\n      \"Caught in D2\\n\";\n      Fs->catch_except=TRUE;\n    }\n  }\n}\n\nU0 Demo()\n{\n  try {\n    D2;\n    if (Prompt(3)) throw('Point3');\n  } catch {\n    \"Demo hndlr\\n\"\n\t  \"Ch:%c:%P\\n\",Fs->except_ch,Fs->except_callers[0];\n    Fs->catch_except=TRUE;\n  }\n}\n\nDemo;"
+  },
+  {
+   "id": "demo-lastclass",
+   "file": "Demo/LastClass.HC",
+   "start": 1,
+   "end": 33,
+   "view": "raw",
+   "text": "U0 StructName(U8 *d,U8 *class_name=lastclass)\n{//lastclass is the prev fun arg's class as a string.\n  \"%X is a \\\"%s\\\".\\n\",d,class_name;\n}\n\nclass Student\n{\n  Student *next;\n  I64 age;\n  U8 name[32];\n} a;\n\nclass School\n{\n  U8 name[32];\n  Student *students;\n} s;\n\nI64 i;\n\nStructName(Fs);\nStructName(&a);\nStructName(&s);\nStructName(&i);\nPressAKey;\n\n//lastclass is used in $LK,\"ClassRep\",A=\"MN:ClassRep\"$() and $LK,\"ClassRepD\",A=\"MN:ClassRepD\"$().\nClassRepD(Gs);\nPressAKey;\n\nClassRep(Fs);\n\n//See also $LK,\"DocForm\",A=\"MN:DocForm\"$(), $LK,\"::/Demo/Dsk/BlkDevRep.HC\"$ and $LK,\"::/Demo/ClassMeta.HC\"$."
+  },
+  {
+   "id": "demo-radix",
+   "file": "Demo/RadixSort.HC",
+   "start": 1,
+   "end": 62,
+   "view": "raw",
+   "text": "#define RADIX\t256\n#define N\t16\n\nU8 a[N];\n\nclass Lst\n{\n  Lst *next;\n  U8 *a;\n} l[N],*r[RADIX];\n\nU0 DumpIn()\n{\n  I64 i;\n  \"$$RED$$\\n\\nInput$$FG$$\\n\";\n  for (i=0;i<N;i++)\n    \"%d:%d\\n\",i,a[i];\n}\n\nU0 DumpOut()\n{\n  I64 i,j=0;\n  Lst *tmpl;\n  \"$$RED$$\\n\\nOutput$$FG$$\\n\";\n  for (i=0;i<RADIX;i++) {\n    tmpl=r[i];\n    while (tmpl) {\n      \"%d:%d\\n\",j++,*tmpl->a;\n      tmpl=tmpl->next;\n    }\n  }\n}\n\nU0 Init()\n{\n  I64 i;\n  MemSet(r,0,sizeof(r));\n  for (i=0;i<N;i++) {\n    a[i]=RandU16&255;\n    l[i].next=NULL;\n    l[i].a=&a[i];\n  }\n}\n\nU0 Sort()\n{\n  I64 i;\n  for (i=0;i<N;i++) {\n    l[i].next=r[*l[i].a];\n    r[*l[i].a]=&l[i];\n  }\n}\n\nU0 RadixSort()\n{\n  Init;\n  DumpIn;\n  Sort;\n  DumpOut;\n}\n\nRadixSort;"
+  },
+  {
+   "id": "demo-phone",
+   "file": "Demo/PhoneNumWords.HC",
+   "start": 1,
+   "end": 63,
+   "view": "raw",
+   "text": "U8 char_map[26]=\"22233344455566677778889999\";\n\n/*\nFmt of word lst entry:\n  U8 ACD_WORD_CHAR\n  U8 word[] with terminating zero\n  I16 block; //definition offset in ::/Adam/AutoComplete/ACDefs.DATA\n*/\nU0 PhoneNumWords(U8 *num)\n{\n  I64 ch;\n  U8 *_num=StrNew(num),*dst=_num,\n\t*dict=acd.word_lst,*st,*src;\n  while (*num) {\n    if ('0'<=*num<='9')\n      *dst++=*num;\n    num++;\n  }\n  *dst=0;\n\n  while (*dict++) {\n    if (StrLen(dict)>2) {\n      dst=st=StrNew(dict);\n      while (ch=ToUpper(*dst)) {\n\tif ('A'<=ch<='Z')\n\t  *dst=char_map[ch-'A'];\n\telse\n\t  *dst=CH_SPACE;\n\tdst++;\n      }\n      *dst=0;\n\n      src=_num;\n      while (*src) {\n\tif (!StrNCmp(st,src,StrLen(st))) {\n\t  ch=*src;\n\t  *src=0;\n\t  \"%s\",_num;\n\t  *src=ch;\n\t  \"$$GREEN$$%s$$FG$$\",dict;\n\t  \"%s\\n\",src+StrLen(st);\n\t}\n\tsrc++;\n      }\n      Free(st);\n    }\n    dict+=StrLen(dict)+3;\n  }\n  Free(_num);\n  '\\n';\n}\n\nU0 PNWDemo()\n{\n  U8 *st;\n  while ((st=GetStr(\"Phone Num:\")) && *st) {\n    PhoneNumWords(st);\n    Free(st);\n  }\n  Free(st);\n}\n\nPNWDemo;"
+  },
+  {
+   "id": "demo-magic-doc",
+   "file": "Demo/MagicPairs.HC",
+   "start": 1,
+   "end": 37,
+   "view": "raw",
+   "text": "/*The magic pairs problem:\n\nLet SumFact(n) be the sum of factors\nof n.\n\nFind all n1,n2 in a range such that\n\nSumFact(n1)-n1-1==n2  and\nSumFact(n2)-n2-1==n1\n\n-----------------------------------------------------\nTo find SumFact(k), start with prime factorization:\n\nk=(p1^n1)(p2^n2) ... (pN^nN)\n\nTHEN,\n\nSumFact(k)=(1+p1+p1^2...p1^n1)*(1+p2+p2^2...p2^n2)*\n(1+pN+pN^2...pN^nN)\n\nPROOF:\n\nDo a couple examples -- it's obvious:\n\n48=2^4*3\n\nSumFact(48)=(1+2+4+8+16)*(1+3)=1+2+4+8+16+3+6+12+24+48\n\n75=3*5^2\n\nSumFact(75)=(1+3)*(1+5+25)    =1+5+25+3+15+75\n\nCorollary:\n\nSumFact(k)=SumFact(p1^n1)*SumFact(p2^n2)*...*SumFact(pN^nN)\n\n*/"
+  },
+  {
+   "id": "demo-magic-cls",
+   "file": "Demo/MagicPairs.HC",
+   "start": 39,
+   "end": 50,
+   "view": "raw",
+   "text": "//Primes are needed to sqrt(N).  Therefore, we can use U32.\nclass PowPrime\n{\n  I64 n;\n  I64 sumfact; //Sumfacts for powers of primes are needed beyond sqrt(N)\n};\n\nclass Prime\n{\n  U32 prime,pow_cnt;\n  PowPrime *pp;\n};"
+  },
+  {
+   "id": "demo-print",
+   "file": "Demo/Print.HC",
+   "start": 1,
+   "end": 33,
+   "view": "raw",
+   "text": "//TempleOS supports standard $LK,\"Print\",A=\"MN:Print\"$()\n//codes and extended ones.\n//See $LK,\"Print(\\\"\\\") Fmt Strings\",A=\"FI:::/Doc/Print.DD\"$.\n\n//Demonstrates $LK,\"aux_fmt_num\",A=\"FF:::/Doc/Print.DD,aux_fmt_num:2\"$ codes.\n\n\"%10h?d\\n\",123456789;\n\"%10h?d\\n\",12345;\n\n\"%10h3d\\n\",123456789;\n\"%10h3d\\n\",12345;\n\n\"\\nWith the ',' flag:\\n\";\n\"%10,h3d\\n\",123456789;\n\"%10,h3d\\n\",12345;\n\n\"\\nFloating Point:\\n\";\n\"%16h?n\\n\",.00123456789;\n\"%16h?n\\n\",12345.0;\n\n\"%16.2h-6n\\n\",.00123456789;\n\"%16.2h-6n\\n\",12345.0;\n\n'\\n';\n\n\"%h25c\\n\",'x'; //Print 25 x's\n\n\"%h*c\\n\",25,'y'; //Print 25 y's\n\n'zzzz\\n'; //$LK,\"PutChars\",A=\"MN:PutChars\"$() up to 8 characters.\n\n'\\n';\n"
+  },
+  {
+   "id": "demo-fizz",
+   "file": "Demo/Asm/BuzzFizz.HC",
+   "start": 1,
+   "end": 15,
+   "view": "raw",
+   "text": "#define RANGE_START\t1\n#define RANGE_END\t100\n \n#define FIZZ_SPAN\t6\n#define BUZZ_SPAN\t7\n \nasm {\n_BUZZ_FIZZ::\n\tPUSH\tRBP\n\tMOV\tRBP,RSP\t//Always set-up stk frame.  (Stack Gets Traced)\n\tPUSH\tRSI\t//See $LK,\"REGG_LOCAL_VARS\",A=\"MN:REGG_LOCAL_VARS\"$ & $LK,\"REGG_LOCAL_NON_PTR_VARS\",A=\"MN:REGG_LOCAL_NON_PTR_VARS\"$\n\tPUSH\tRDI\n\tMOV\tRSI,FIZZ_SPAN-RANGE_START%FIZZ_SPAN+1\n\tMOV\tRDI,BUZZ_SPAN-RANGE_START%BUZZ_SPAN+1\n\tMOV\tRAX,RANGE_START"
+  },
+  {
+   "id": "demo-fizz-out",
+   "file": "Demo/Asm/BuzzFizz.HC",
+   "start": 84,
+   "end": 96,
+   "view": "raw",
+   "text": "0000000000000001\n0000000000000002\n0000000000000003\n0000000000000004\n0000000000000005\n0000000000000006 FIZZ\n0000000000000007 BUZZ\n0000000000000008\n0000000000000009\n000000000000000A\n000000000000000B\n000000000000000C FIZZ\n000000000000000D"
+  },
+  {
+   "id": "demo-andnot",
+   "file": "Demo/Lectures/AndNotMod.HC",
+   "start": 12,
+   "end": 26,
+   "view": "raw",
+   "text": "  //Measure Loop Overhead\n  start1=GetTSC;\n  for (i=0;i<SAMPLE_SIZE;i++) {\n  }\n  end1=GetTSC;\n  overhead_time=end1-start1;\n\n  //Measure remainder...\n  start2=GetTSC;\n  for (i=0;i<SAMPLE_SIZE;i++)\n    tmp=i%0x400;\n  end2=GetTSC;\n  test_time=end2-start2;\n  \"Remainder Version #1 Cycles\\t: %10.5f\\n\",\n\tToF64(test_time-overhead_time)/SAMPLE_SIZE;"
+  },
+  {
+   "id": "demo-andnot-out",
+   "file": "Demo/Lectures/AndNotMod.HC",
+   "start": 40,
+   "end": 44,
+   "view": "raw",
+   "text": "/*  Program Output$HL,0$$WW+H,1$$FD,1$\n8 Cores 2.660GHz\nRemainder Version #1 Cycles\t:   26.85345\nRemainder Version #2 Cycles\t:   -0.00800\n$HL,1$*/"
+  },
+  {
+   "id": "demo-palette",
+   "file": "Demo/Graphics/Palette.HC",
+   "start": 1,
+   "end": 27,
+   "view": "raw",
+   "text": "U0 PaletteDemo()\n{\n  I64 i,j;\n  CBGR48 bgr;\n  for (i=0;i<COLORS_NUM;i++)\n    \"$$BLACK$$$$BG,%d$$__%-8Z__$$FG$$$$BG$$\\n\",i,i,\"ST_COLORS\";\n\n  SettingsPush; //See $LK,\"SettingsPush\",A=\"MN:SettingsPush\"$\n//Alternatively, use $LK,\"GrPaletteSet\",A=\"MN:GrPaletteSet\"$(gr_palette_gray);\n  for (i=0;i<COLORS_NUM;i++) {\n    j=0xFFFF*i/(COLORS_NUM-1);\n    bgr.b=j;\n    bgr.g=j;\n    bgr.r=j;\n    GrPaletteColorSet(i,bgr);\n  }\n  PressAKey;\n\n  //You can do it this way, too.\n  GrPaletteColorSet(WHITE,0xFFFFFFFF0000);\n  PressAKey;\n\n  //$LK,\"SettingsPop\",A=\"MN:SettingsPop\"$() restores original palette\n  SettingsPop;\n}\n\nPaletteDemo;"
+  },
+  {
+   "id": "demo-lines",
+   "file": "Demo/Graphics/Lines.HC",
+   "start": 1,
+   "end": 26,
+   "view": "raw",
+   "text": "U0 Main()\n{\n  I64 x1=0,y1=0,x2=0,y2=0,i=1,c=0;\n  I64 vx1=0,vy1=0,vx2=0,vy2=0;\n  CDC *dc=DCAlias;\n  while (!ScanChar) {\n    if (!--i) {\n      i=1000;\n      dc->color=c++&15;\n    }\n    GrLine(dc,x1,y1,x2,y2);\n    vx1=ClampI64(vx1+SignI64(RandI16),-5,5);\n    vy1=ClampI64(vy1+SignI64(RandI16),-5,5);\n    vx2=ClampI64(vx2+SignI64(RandI16),-5,5);\n    vy2=ClampI64(vy2+SignI64(RandI16),-5,5);\n    x1=ClampI64(x1+vx1,0,Fs->pix_width-1);\n    y1=ClampI64(y1+vy1,0,Fs->pix_height-1);\n    x2=ClampI64(x2+vx2,0,Fs->pix_width-1);\n    y2=ClampI64(y2+vy2,0,Fs->pix_height-1);\n    Sleep(1); //Replace this with Yield() ort Sleep(0) and see what happens!\n  }\n  DCFill(dc);\n  DCDel(dc);\n}\n\nMain;"
+  },
+  {
+   "id": "demo-lock",
+   "file": "Demo/MultiCore/Lock.HC",
+   "start": 1,
+   "end": 52,
+   "view": "raw",
+   "text": "/*lock{} is a compiler stmt\nwhich places asm LOCK inst\nprefixes on code.  Only use it on\nread-modify-write stmts.\nIt will generate invalid insts\nif you misuse it and it will crash.\n$LK,\"U\",A=\"MN:U\"$() to see what code was generated.\n*/\n\n#define CNT\t0x1000000\n\nI64 glbl;\n\nU0 MPUnlockedInc(I64)\n{\n  I64 i;\n  for (i=0;i<CNT;i++)\n    glbl++;\n}\n\nU0 UnlockedInc()\n{\n  CJob *tmpm0,*tmpm1;\n  glbl=0;\n  tmpm0=JobQue(&MPUnlockedInc,NULL,0,0);\n  tmpm1=JobQue(&MPUnlockedInc,NULL,1,0);\n  JobResGet(tmpm0);\n  JobResGet(tmpm1);\n  \"Correct Cnt:%X Actual Cnt:%X\\n\",CNT*2,glbl;\n}\n\nU0 MPLockedInc(I64)\n{\n  I64 i;\n  for (i=0;i<CNT;i++)\n    lock  //Can be used without {}\n\t  glbl++;\n}\n\nU0 LockedInc()\n{\n  CJob *tmpm0,*tmpm1;\n  glbl=0;\n  tmpm0=JobQue(&MPLockedInc,NULL,0,0);\n  tmpm1=JobQue(&MPLockedInc,NULL,1,0);\n  JobResGet(tmpm0);\n  JobResGet(tmpm1);\n  \"Correct Cnt:%X Actual Cnt:%X\\n\",CNT*2,glbl;\n}\n\nUnlockedInc;\nLockedInc;"
+  },
+  {
+   "id": "demo-mpprint",
+   "file": "Demo/MultiCore/MPPrint.HC",
+   "start": 1,
+   "end": 17,
+   "view": "raw",
+   "text": "U0 Job(CDoc *doc)\n{\n  I64 i;\n  for (i=0;i<2;i++)\n    DocPrint(doc,\"$$FG,%d$$CPU%d \",Gs->num&15,Gs->num);\n}\n\nU0 MPPrintDemo()\n{\n  I64 i;\n  for (i=0;i<500;i++)\n    JobQue(&Job,DocPut,i%mp_cnt);\n  Sleep(500);\n  \"$$FG$$\\n\";\n}\n\nMPPrintDemo;"
+  },
+  {
+   "id": "demo-ttt",
+   "file": "Demo/Games/TicTacToe.HC",
+   "start": 1,
+   "end": 16,
+   "view": "raw",
+   "text": "I8  board  [9];\nI64 board_x[9]={150,250,350,150,250,350,150,250,350};\nI64 board_y[9]={150,150,150,250,250,250,350,350,350};\n\nU0 DrawX(CDC *dc,I64 x,I64 y)\n{\n  dc->thick=5;\n  GrLine3(dc,x-20,y-20,0,x+20,y+20,0);\n  GrLine3(dc,x+20,y-20,0,x-20,y+20,0);\n}\n\nU0 DrawO(CDC *dc,I64 x,I64 y)\n{\n  dc->thick=5;\n  GrCircle3(dc,x,y,0,25);\n}"
+  },
+  {
+   "id": "demo-ttt-chain",
+   "file": "Demo/Games/TicTacToe.HC",
+   "start": 50,
+   "end": 50,
+   "view": "raw",
+   "text": "  while (!(100<=x<400) || !(100<=y<400) || board[i]) {"
+  },
+  {
+   "id": "demo-keepaway",
+   "file": "Apps/KeepAway/KeepAway.HC",
+   "start": 1,
+   "end": 12,
+   "view": "raw",
+   "text": "//The ball and men were generated\n//with $LK,\"::/Apps/GrModels/Run.HC\"$.\n//They were cut-and-pasted here.\n\n$BG,14$\n\t\t$SP,\"<1>\",BI=1$\n\n\n\n\n\n\t\t$SP,\"<2>\",BI=2$"
+  },
+  {
+   "id": "gl-single",
+   "file": "Doc/Glossary.DD",
+   "start": 163,
+   "end": 163,
+   "view": "plain",
+   "text": "Since there is not friendly disk sharing and all tasks have the same address map, it might be accurate to call TempleOS, \"multi-thread/single-process\".  You run a single application process on $FG,2$Core0$FG$ and it can create threads on the same core or others.  If you run multiple processes, it should be safe, but one process will wait until another completely finishes a long disk access.  "
+  },
+  {
+   "id": "ch-cast",
+   "file": "Doc/Charter.DD",
+   "start": 36,
+   "end": 36,
+   "view": "plain",
+   "text": "* The metric for resolving all TempleOS code governance issues is how fast the compiler compiles itself and the kernel with $LK,\"BootHDIns\",A=\"MN:BootHDIns\"$().  The $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ language should be changed to optimize this metric, as I did when I changed type casting from prefix standard C to postfix $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$, but we need a rule to prevent degenerating into a brainfuck language."
+  },
+  {
+   "id": "hc-switch",
+   "file": "Doc/HolyC.DD",
+   "start": 109,
+   "end": 113,
+   "view": "plain",
+   "text": "* if you know a switch stmt will not exceed the lowest or highest case values.  $FG,2$switch []$FG$ is a little faster because it doesn't check.\n\n* $FG,2$switch$FG$ stmts always use a jump table.  Don't use them with cases with really big, sparse ranges.\n\n* Allows ranges like \"$FG,2$case 4...7:$FG$\" in $FG,2$switch$FG$ stmts."
+  },
+  {
+   "id": "hc-asm",
+   "file": "Doc/HolyC.DD",
+   "start": 175,
+   "end": 189,
+   "view": "plain",
+   "text": "$ID,2$$FG,2$asm {\nHELLO_WORLD::\n\tPUSH\tRBP\n\tMOV\tRBP,RSP\n\tMOV\tRAX,'Hello '\n\tCALL\t&PUT_CHARS\n\tMOV\tRAX,'World\\n'\n\tCALL\t&PUT_CHARS\n\tLEAVE\n\tRET\n}\nCall(HELLO_WORLD);\nPutChars('Hello ');\nPutChars('World\\n');\n$FG$$ID,-2$"
+  },
+  {
+   "id": "wl-hello",
+   "file": "Doc/Welcome.DD",
+   "start": 10,
+   "end": 10,
+   "view": "plain",
+   "text": "Simplicity is a goal to $LK,\"keep the line count down\",A=\"FI:::/Doc/Strategy.DD\"$, so it's easy to tinker with.  As it turns-out, simplicity makes it faster in some ways, too.  It never switches privilege levels, never changes address maps, tends to load whole contiguous files and other, similar things which boost speed.  It's only $TX,\"82,150\",D=\"DD_TEMPLEOS_LOC\"$ lines of code including the kernel, the 64-bit compiler, the graphics library and all the tools.  More importantly, it's designed to keep the user's line count down -- you can do a $LK,\"Hello World\",A=\"FI:::/Doc/HelloWorld.DD\"$ application in one line of code and can put graphics on the scrn with a three line program!"
+  },
+  {
+   "id": "iv-407",
+   "file": "Doc/ChgLog.DD",
+   "start": 381,
+   "end": 383,
+   "view": "plain",
+   "text": "$IV,1$----06/02/16 03:20:56----$IV,0$\n* $BK,1$TempleOS version 4.07 Released$BK,0$\n* Added claws to $LK,\"::/Demo/Games/Talons.HC\"$."
+  },
+  {
+   "id": "iv-408",
+   "file": "Doc/ChgLog.DD",
+   "start": 352,
+   "end": 380,
+   "view": "plain",
+   "text": "$IV,1$----06/24/16 02:55:42----$IV,0$\n* $BK,1$TempleOS version 4.08 Released$BK,0$\n* Added $FG,2$Polygon$FG$, $FG,2$Fence$FG$, $FG,2$Prism$FG$ and $FG,2$ResetColor$FG$ commands to $LK,\"SpriteMeshEd\",A=\"MN:SpriteMeshEd\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"Reverse\",\"Rev\");\n* $LK,\"R\",A=\"MN:R\"$(\"Select\",\"Sel\");\n\n$IV,1$----06/23/16 01:03:36----$IV,0$\n* Added $LK,\"GrFillCircle\",A=\"MN:GrFillCircle\"$().\n* Added $LK,\"GrVLine\",A=\"MN:GrVLine\"$() and $LK,\"GrLineFat3\",A=\"MN:GrLineFat3\"$().\n\n$IV,1$----06/18/16 16:16:22----$IV,0$\n* Modified $LK,\"KeyDevAdd\",A=\"MN:KeyDevAdd\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"nounusedwarn\",\"no_warn\");\n* $LK,\"R\",A=\"MN:R\"$(\"sub_switch_start\",\"start\");\n* $LK,\"R\",A=\"MN:R\"$(\"sub_switch_end\",\"end\");\n* Changed args to $LK,\"PutDirLink\",A=\"MN:PutDirLink\"$() and $LK,\"PutFileLink\",A=\"MN:PutFileLink\"$().\n* Added $LK,\"HomeSet\",A=\"MN:HomeSet\"$().  Added $FG,2$\"~\"$FG$ as special directory designator.\n* Changed filename exclude mask char from $FG,2$'~'$FG$ to $FG,2$'!'$FG$.  See $LK,\"File Utils\",A=\"FI:::/Doc/FileUtils.DD\"$.\n* Got rid of $FG,4$/Home/HomePkgs.HC$FG$.\n\n$IV,1$----06/16/16 20:59:41----$IV,0$\n* $FG,2$<CTRL-ALT-t>$FG$ is terminal window.\n* $FG,2$<CTRL-ALT-n>$FG$ is next task.\n\n$IV,1$----06/16/16 19:49:39----$IV,0$\n* Added $LK,\"::/Doc/Comm.HC\"$.\n* Added $LK,\"::/Doc/StdTempleOSPC.DD\"$.\n* Added $LK,\"::/Kernel/FontCyrillic.HC\"$. $FG,2$<CTRL-ALT-f>$FG$\n"
+  },
+  {
+   "id": "iv-409",
+   "file": "Doc/ChgLog.DD",
+   "start": 328,
+   "end": 351,
+   "view": "plain",
+   "text": "$IV,1$----07/05/16 06:03:47----$IV,0$\n* $BK,1$TempleOS version 4.09 Released$BK,0$\n* Improved $LK,\"::/Demo/Games/Talons.HC\"$.\n* Improved $LK,\"GrFillTri0\",A=\"MN:GrFillTri0\"$().\n\n$IV,1$----07/03/16 04:30:05----$IV,0$\n* Added $LK,\"Unmount\",A=\"MN:Unmount\"$().\n* Made BootLoader mandatory in $LK,\"RedSeaISO\",A=\"MN:RedSeaISO\"$().\n* Added $LK,\"BDT_ISO_FILE_READ\",A=\"MN:BDT_ISO_FILE_READ\"$.\n\n$IV,1$----07/01/16 05:29:08----$IV,0$\n* Made underscore mandatory on $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ callable asm functions.\n\n$IV,1$----06/28/16 13:15:08----$IV,0$\n* Changed $LK,\"TaskRep\",A=\"MN:TaskRep\"$() and $LK,\"MemRep\",A=\"MN:MemRep\"$().\n* Changed $LK,\"::/Adam/WallPaper.HC\"$.\n\n$IV,1$----06/26/16 14:01:16----$IV,0$\n* Added $LK,\"LastFun\",A=\"MN:LastFun\"$(), $LK,\"RunFile\",A=\"MN:RunFile\"$(), $LK,\"RunFile2\",A=\"MN:RunFile2\"$() and $LK,\"PopUpRunFile\",A=\"MN:PopUpRunFile\"$().\n* Made boot code modular.\n\n$IV,1$----06/24/16 14:15:13----$IV,0$\n* Added A.I. to $LK,\"::/Apps/KeepAway/KeepAway.HC\"$ and changed scoring.\n"
+  },
+  {
+   "id": "iv-410",
+   "file": "Doc/ChgLog.DD",
+   "start": 299,
+   "end": 327,
+   "view": "plain",
+   "text": "$IV,1$----07/15/16 10:11:10----$IV,0$\n* $BK,1$TempleOS version 4.10 Released$BK,0$\n* Improved $LK,\"::/Demo/Games/Talons.HC\"$.\n\n$IV,1$----07/15/16 05:17:24----$IV,0$\n* Created $LK,\"CDevGlbls\",A=\"MN:CDevGlbls\"$.uncached_alias.\n* Added 1 Gig page table support.\n\n$IV,1$----07/13/16 17:21:19----$IV,0$\n* Added multicore report to $LK,\"CPURep\",A=\"MN:CPURep\"$().\n\n$IV,1$----07/09/16 08:46:36----$IV,0$\n* Changed scoring in $LK,\"::/Demo/Games/Talons.HC\"$.\n* Replaced many $FG,2$\"%Q\"$FG$ with $FG,2$\"%$$Q\"$FG$.\n* Fixed $FG,2$'\\x24'$FG$.\n* Added $FG,2$'\\d'$FG$ for $FG,2$'$$'$FG$.\n\n$IV,1$----07/08/16 14:30:19----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"root\",\"head\");\n* Fixed $FG,2$REP_STOSB$FG$ and $LK,\"MemSet\",A=\"MN:MemSet\"$() for 64-bit.\n\n$IV,1$----07/07/16 07:21:03----$IV,0$\n* $LK,\"DocRead\",A=\"MN:DocRead\"$() changes to file's dir so relative filenames work.\n* Added AppStore to website with Supplemental#1 ISO for download.\n\n$IV,1$----07/06/16 23:45:30----$IV,0$\n* Fixed multicore bug in $LK,\"Sprite3\",A=\"MN:Sprite3\"$().\n* Improved $LK,\"::/Demo/Games/Talons.HC\"$.\n"
+  },
+  {
+   "id": "iv-411",
+   "file": "Doc/ChgLog.DD",
+   "start": 270,
+   "end": 298,
+   "view": "plain",
+   "text": "$IV,1$----09/18/16 12:52:03----$IV,0$\n* $BK,1$TempleOS version 4.11 Released$BK,0$\n* Fixed bug in $LK,\"IsDotZ\",A=\"MN:IsDotZ\"$() and $LK,\"IsDotC\",A=\"MN:IsDotC\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"CPP\",\"HC\");\n* $LK,\"R\",A=\"MN:R\"$(\"HPP\",\"HH\");\n* $LK,\"R\",A=\"MN:R\"$(\"TXT\",\"DD\");\n\n$IV,1$----09/06/16 13:01:42----$IV,0$\n* Added $LK,\"OPTf_WARN_HEADER_MISMATCH\",A=\"MN:OPTf_WARN_HEADER_MISMATCH\"$.\n* Changed $LK,\"WinInside\",A=\"MN:WinInside\"$().\n* Got rid of $FG,4$MSG_FOCUS$FG$, $FG,4$MSG_MOVE$FG$, and $FG,4$MSG_SIZE$FG$.  There are no longer messages for moving and sizing windows.\n\n$IV,1$----09/06/16 02:40:43----$IV,0$\n* Improved $LK,\"::/Demo/MagicPairs.HC\"$.\n\n$IV,1$----08/27/16 09:45:39----$IV,0$\n* Improved $LK,\"CPURep\",A=\"MN:CPURep\"$().\n* Improved $LK,\"::/Misc/OSTestSuite.HC\"$.\n* Added $LK,\"BirthWait\",A=\"MN:BirthWait\"$() and $LK,\"DeathWait\",A=\"MN:DeathWait\"$().\n\n$IV,1$----08/22/16 04:14:47----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"TK_DOT_DOT_DOT\",\"TK_ELLIPSIS\");\n\n$IV,1$----07/17/16 13:03:12----$IV,0$\n* Improved $LK,\"DocOpt\",A=\"MN:DocOpt\"$().\n\n$IV,1$----07/17/16 03:23:53----$IV,0$\n* Improved $LK,\"::/Demo/Games/RawHide.HC\"$.\n"
+  },
+  {
+   "id": "iv-412",
+   "file": "Doc/ChgLog.DD",
+   "start": 222,
+   "end": 269,
+   "view": "plain",
+   "text": "$IV,1$----09/29/16 10:13:14----$IV,0$\n* $BK,1$TempleOS version 4.12 Released$BK,0$\n* Added $LK,\"TASKf_CMD_LINE_PMT\",A=\"MN:TASKf_CMD_LINE_PMT\"$.\n* Improved $LK,\"TaskWait\",A=\"MN:TaskWait\"$().\n* Improved $LK,\"DeathWait\",A=\"MN:DeathWait\"$().\n\n$IV,1$----09/27/16 12:40:21----$IV,0$\n* Added $LK,\"SndRst\",A=\"MN:SndRst\"$().\n* Got rid of crappy reverb in $LK,\"::/Apps/Psalmody/PsalmodyMain.HC\"$.\n\n$IV,1$----09/27/16 11:09:25----$IV,0$\n* Improved $LK,\"::/Misc/OSTestSuite.HC\"$.\n* Fixed bug in $LK,\"EdCharIns\",A=\"MN:EdCharIns\"$() printing $$ cmds.\n* Added $LK,\"FUF_JUST_DD\",A=\"MN:FUF_JUST_DD\"$ and $LK,\"FILEMASK_DD\",A=\"MN:FILEMASK_DD\"$.\n\n$IV,1$----09/27/16 01:05:52----$IV,0$\n* Improved $LK,\"::/Doc/MemOverview.DD\"$.\n* Got rid of $FG,4$::/Demo/Lectures/Mem$FG$.\n* Made filename paths relative to document location in DolDoc links.\n* $LK,\"R\",A=\"MN:R\"$(\"Temp\",\"Tmp\");\n\n$IV,1$----09/26/16 00:44:42----$IV,0$\n* Added CloseAssault and OverRun to $LK,\"::/Apps/ToTheFront/ToTheFront.HC\"$.\n\n$IV,1$----09/22/16 07:53:20----$IV,0$\n* Improved $LK,\"::/Demo/Graphics/Box.HC\"$.\n* Improved $LK,\"::/Demo/Graphics/SpritePlot3D.HC\"$.\n\n$IV,1$----09/21/16 17:09:40----$IV,0$\n* Fixed bug in $LK,\"::/Demo/Games/BomberGolf.HC\"$.\n\n$IV,1$----09/20/16 15:57:30----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"Screen\",\"Scrn\");\n* $LK,\"R\",A=\"MN:R\"$(\"WinMgrSync\",\"$LK,\"Refresh\",A=\"MN:Refresh\"$\");\n* $LK,\"R\",A=\"MN:R\"$(\"InDbg\",\"$LK,\"DbgMode\",A=\"MN:DbgMode\"$\");\n* Improved $LK,\"::/Doc/Boot.DD\"$.\n\n$IV,1$----09/20/16 07:31:52----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"DAT\",\"DATA\");\n* $LK,\"R\",A=\"MN:R\"$(\"Auto\",\"In\");\n* $LK,\"R\",A=\"MN:R\"$(\"AutoStr\",\"InStr\");\n* $LK,\"R\",A=\"MN:R\"$(\"AutoFile\",\"InFile\");\n* $LK,\"R\",A=\"MN:R\"$(\"AUT\",\"IN\");\n* $LK,\"R\",A=\"MN:R\"$(\"GRA\",\"GR\");\n\n$IV,1$----09/18/16 20:40:44----$IV,0$\n* Added $LK,\"::/Doc/WhyNotMore.DD\"$.\n"
+  },
+  {
+   "id": "iv-413",
+   "file": "Doc/ChgLog.DD",
+   "start": 187,
+   "end": 221,
+   "view": "plain",
+   "text": "$IV,1$----11/20/16 19:46:43----$IV,0$\n* $BK,1$TempleOS version 4.13 Released$BK,0$\n* Improved $LK,\"::/Apps/Titanium/Titanium.HC\"$.\n* Improved $LK,\"::/Apps/X-Caliber/X-Caliber.HC\"$.\n\n$IV,1$----11/19/16 08:19:51----$IV,0$\n* Improved Budget application.\n\n$IV,1$----11/17/16 18:49:51----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"EagleDive\",\"Talons\");\n* Improved $LK,\"::/Demo/Games/RocketScience.HC\"$.\n* Improved $LK,\"::/Demo/Games/Rocket.HC\"$.\n\n$IV,1$----10/28/16 05:54:27----$IV,0$\n* Added $LK,\"::/Demo/RadixSort.HC\"$.\n\n$IV,1$----10/26/16 00:21:06----$IV,0$\n* Added $LK,\"CProgress\",A=\"MN:CProgress\"$.t0.\n* Improved $LK,\"::/Doc/Boot.DD\"$.\n\n$IV,1$----10/25/16 18:02:44----$IV,0$\n* Improved $LK,\"::/Adam/Gr/SpriteEd.HC\"$.\n* Improved $LK,\"::/Demo/AcctExample/TOS/TOSHolySpirit.HC\"$.\n\n$IV,1$----10/12/16 10:55:26----$IV,0$\n* Added $LK,\"CCF_NO_CHAR_CONST\",A=\"MN:CCF_NO_CHAR_CONST\"$.\n* Improved $LK,\"::/Demo/ToHtmlToTXTDemo/ToHtml.HC\"$.\n\n$IV,1$----10/03/16 01:09:35----$IV,0$\n* Changed $LK,\"GodWord\",A=\"MN:GodWord\"$().\n\n$IV,1$----09/30/16 18:29:59----$IV,0$\n* Improved $LK,\"Rand\",A=\"MN:Rand\"$()'s.\n* Improved $LK,\"::/Adam/Opt/Utils/ToTXT.HC\"$.\n"
+  },
+  {
+   "id": "iv-500",
+   "file": "Doc/ChgLog.DD",
+   "start": 139,
+   "end": 186,
+   "view": "plain",
+   "text": "$IV,1$----01/01/17 17:16:16----$IV,0$\n* $BK,1$TempleOS version 5.00 Released$BK,0$\n* Added $LK,\"Collapse\",A=\"MN:Collapse\"$().\n* Added $LK,\"CursorRem\",A=\"MN:CursorRem\"$().\n\n$IV,1$----12/31/16 07:21:20----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"SYS_SEMA_...\",\"SEMA_...\");\n* $LK,\"R\",A=\"MN:R\"$(\"SYSf_CTRL_ALT_...\",\"CTRL_ALT_...\");\n* $LK,\"R\",A=\"MN:R\"$(\"ThrowBreak()\",\"$LK,\"Break\",A=\"MN:Break\"$()\");\n* Added $LK,\"MemPageRep\",A=\"MN:MemPageRep\"$().\n\n$IV,1$----12/30/16 23:42:20----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"Pages512\",\"Pags\");\n* Overhauled $LK,\"::/Kernel/Mem/PageTables.HC\"$.\n* $LK,\"R\",A=\"MN:R\"$(\"BusyWait()\",\"$LK,\"Busy\",A=\"MN:Busy\"$()\");\n\n$IV,1$----12/29/16 10:21:44----$IV,0$\n* Changed $LK,\"Snd\",A=\"MN:Snd\"$() from $FG,2$freq$FG$ to a $FG,2$I8$FG$ val called an $FG,2$ona$FG$.\n* Fixed err in music octaves.\n* To convert songs, download Supplemental#1 ISO from the AppStore on http://www.templeos.org and run Sup1/Sup1Utils/CvtSong500.HC.\n\n$IV,1$----12/22/16 16:18:32----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"CSrvCmd\",\"$LK,\"CJob\",A=\"MN:CJob\"$\");\n* $LK,\"R\",A=\"MN:R\"$(\"CSrvCtrl\",\"$LK,\"CJobCtrl\",A=\"MN:CJobCtrl\"$\");\n\n$IV,1$----12/03/16 13:19:58----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"SpriteMat3B()\",\"$LK,\"Sprite3Mat4x4B\",A=\"MN:Sprite3Mat4x4B\"$()\");\n* $LK,\"R\",A=\"MN:R\"$(\"SpriteX3B()\",\"$LK,\"Sprite3XB\",A=\"MN:Sprite3XB\"$()\");\n* $LK,\"R\",A=\"MN:R\"$(\"SpriteY3B()\",\"$LK,\"Sprite3YB\",A=\"MN:Sprite3YB\"$()\");\n* $LK,\"R\",A=\"MN:R\"$(\"SpriteZ3B()\",\"$LK,\"Sprite3ZB\",A=\"MN:Sprite3ZB\"$()\");\n* Improved $LK,\"::/Demo/Games/Talons.HC\"$.\n\n$IV,1$----12/03/16 10:16:26----$IV,0$\n* Changed $LK,\"__CMD_LINE__\",A=\"MN:__CMD_LINE__\"$.\n* Added $LK,\"CProgress\",A=\"MN:CProgress\"$.tf.\n* Added $LK,\"sys_staff_mode_flag\",A=\"MN:sys_staff_mode_flag\"$.\n* $LK,\"R\",A=\"MN:R\"$(\"except_caller\",\"except_callers\");\n\n$IV,1$----11/30/16 22:44:35----$IV,0$\n* Added $LK,\"SpriteTransform\",A=\"MN:SpriteTransform\"$().\n\n$IV,1$----11/28/16 07:11:41----$IV,0$\n* Improved $LK,\"::/Apps/Titanium/Titanium.HC\"$.\n\n$IV,1$----11/26/16 22:43:51----$IV,0$\n* Added solar storms to $LK,\"::/Apps/X-Caliber/X-Caliber.HC\"$.\n* $LK,\"R\",A=\"MN:R\"$(\"TimeOut\",\"Titanium\");\n"
+  },
+  {
+   "id": "iv-501",
+   "file": "Doc/ChgLog.DD",
+   "start": 79,
+   "end": 138,
+   "view": "plain",
+   "text": "$IV,1$----01/11/17 03:33:33----$IV,0$\n* $BK,1$TempleOS version 5.01 Released$BK,0$\n* $LK,\"R\",A=\"MN:R\"$(\"ChangeLog\",\"ChgLog\");\n* Added show mouse pos to $FG,2$<CTRL-ALT-G>$FG$.\n* Improved $LK,\"TOSRegen\",A=\"FF:::/Demo/AcctExample/TOS/TOSDistro.HC,TOSRegen(\"$().\n* Added $LK,\"Let2Let\",A=\"MN:Let2Let\"$().\n\n$IV,1$----01/10/17 14:27:58----$IV,0$\n* Made $LK,\"DocPut\",A=\"MN:DocPut\"$() use parent task's doc if input filter task.\n* Added $LK,\"Once\",A=\"MN:Once\"$(), $LK,\"AOnce\",A=\"MN:AOnce\"$(), $LK,\"OnceFlush\",A=\"MN:OnceFlush\"$(), $LK,\"AOnceFlush\",A=\"MN:AOnceFlush\"$(), $LK,\"OnceDrv\",A=\"MN:OnceDrv\"$(), $LK,\"AOnceDrv\",A=\"MN:AOnceDrv\"$() and $LK,\"OnceExe\",A=\"MN:OnceExe\"$().\n* $LK,\"R\",A=\"MN:R\"$(\"DoOnce\",\"Once\");\n* Added $LK,\"RegAppend\",A=\"MN:RegAppend\"$() and $LK,\"RegCnt\",A=\"MN:RegCnt\"$();\n* $LK,\"R\",A=\"MN:R\"$(\"RegSetDftEntry()\",\"$LK,\"RegDft\",A=\"MN:RegDft\"$()\");\n* $LK,\"R\",A=\"MN:R\"$(\"RegExeBranch()\",\"$LK,\"RegExe\",A=\"MN:RegExe\"$()\");\n* $LK,\"R\",A=\"MN:R\"$(\"RegWriteBranch()\",\"$LK,\"RegWrite\",A=\"MN:RegWrite\"$()\");\n\n$IV,1$----01/10/17 11:45:41----$IV,0$\n* Added $LK,\"::/Adam/InsReg.HC\"$ with $LK,\"InsReg\",A=\"MN:InsReg\"$(), $LK,\"InsRereg\",A=\"MN:InsRereg\"$() and $LK,\"InsUnreg\",A=\"MN:InsUnreg\"$().\n* Added $LK,\"::/Adam/Host.HC\"$ with $LK,\"HostChgDsk\",A=\"MN:HostChgDsk\"$().\n* Added $LK,\"::/Adam/Opt/Utils/TOS.HC\"$ with $LK,\"TOSStdIns\",A=\"MN:TOSStdIns\"$().\n* Added cmd line args for partition % to $LK,\"DskPrt\",A=\"MN:DskPrt\"$().\n\n$IV,1$----01/09/17 21:48:34----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"a1\",\"arg1\");\n* $LK,\"R\",A=\"MN:R\"$(\"a2\",\"arg2\");\n* $LK,\"R\",A=\"MN:R\"$(\"r\",\"res\");\n\n$IV,1$----01/09/17 02:30:59----$IV,0$\n* Improved compiler $LK,\"ICSlashOp\",A=\"MN:ICSlashOp\"$().\n* Added $LK,\"Panic\",A=\"MN:Panic\"$().\n* Made it possible to mount just one partition.\n* Fixed creation of RedSea ISOs.\n* Organized $LK,\"::/PersonalMenu.DD\"$.\n* Moved AfterEgypt to the supplemental disk.\n\n$IV,1$----01/06/17 06:07:19----$IV,0$\n* Fixed $LK,\"DskChg\",A=\"MN:DskChg\"$().\n* Improved $LK,\"::/Misc/OSTestSuite.HC\"$.\n\n$IV,1$----01/05/17 04:53:21----$IV,0$\n* No longer support ASCII#12, <CTRL-l> CH_FORM_FEED.\n* Fixed $LK,\"sys_var_init_flag\",A=\"MN:sys_var_init_flag\"$.\n* $LK,\"GRScrnCaptureRead\",A=\"MN:GRScrnCaptureRead\"$().\n\n$IV,1$----01/04/17 18:06:14----$IV,0$\n* Added $LK,\"::/Demo/AcctExample/TOS/TOSPolicies.DD\"$.\n* $LK,\"R\",A=\"MN:R\"$(\"U0 pad;\",\";\"); for align #asserts.\n* Got rid of $FG,4$mouse.throttle$FG$. \n* $LK,\"R\",A=\"MN:R\"$(\"Button\",\"Bttn\");\n* $LK,\"R\",A=\"MN:R\"$(\"Handler\",\"Hndlr\");\n* $LK,\"R\",A=\"MN:R\"$(\"InputPointer\",\"Mouse\");\n* Improved $LK,\"MemRep\",A=\"MN:MemRep\"$().\n* Changed $LK,\"::/Adam/WallPaper.HC\"$.\n\n$IV,1$----01/03/17 12:23:49----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"chars_cmp...\",\"char_bmp...\");\n* Added chk for $LK,\"Profanity\",A=\"FF:::/Demo/AcctExample/TOS/TOSMisc.HC,Profanity\"$.\n* Improved $LK,\"TOSRegen\",A=\"FF:::/Demo/AcctExample/TOS/TOSDistro.HC,TOSRegen\"$.\n* Removed $TX,\"TempleOSBooks1.ISO\",HTML=\"http://www.templeos.org/files/TempleOSBooks1.ISO\"$ and $TX,\"TempleOSBooks2.ISO\",HTML=\"http://www.templeos.org/files/TempleOSBooks2.ISO\"$ out of $TX,\"TempleOSSup1.ISO\",HTML=\"http://www.templeos.org/TempleOSSup1.ISO\"$.\n"
+  },
+  {
+   "id": "iv-502",
+   "file": "Doc/ChgLog.DD",
+   "start": 53,
+   "end": 78,
+   "view": "plain",
+   "text": "$IV,1$----01/22/17 06:08:00----$IV,0$\n* $BK,1$TempleOS version 5.02 Released$BK,0$\n* Changed polling of $LK,\"KbdMsHndlr\",A=\"MN:KbdMsHndlr\"$() in $LK,\"WinMgrSleep\",A=\"MN:WinMgrSleep\"$(), increased fifos.\n\n$IV,1$----01/17/17 18:11:53----$IV,0$\n* Fixed $FG,2$$$$FG$ class offset so $FG,2$#assert$FG$'s don't lag a token.\n\n$IV,1$----01/17/17 14:39:41----$IV,0$\n* Added $LK,\"blkdev.ins_base0\",A=\"MN:CBlkDevGlbls\"$ and $LK,\"blkdev.ins_unit\",A=\"MN:CBlkDevGlbls\"$.\n* Added make $LK,\"RedSeaISO\",A=\"MN:RedSeaISO\"$() to $LK,\"FileMgr\",A=\"MN:FileMgr\"$().\n* Added $LK,\"blkdev.dft_iso_c_filename\",A=\"MN:CBlkDevGlbls\"$ $TX,\"\\\"::/Tmp/CDDVD.ISO.C\\\"\",D=\"DFT_ISO_C_FILENAME\"$.\n\n$IV,1$----01/17/17 06:12:21----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"MIN_...\",\"..._MIN\");\n* $LK,\"R\",A=\"MN:R\"$(\"MAX_...\",\"..._MAX\");\n* $LK,\"R\",A=\"MN:R\"$(\"NUM_...\",\"..._NUM\");\n\n$IV,1$----01/14/17 19:16:51----$IV,0$\n* Created $FG,2$/Demo/AcctExample/TOS$FG$.\n* $LK,\"R\",A=\"MN:R\"$(\"MAX_...\",\"_NUM...\");\n\n$IV,1$----01/14/17 09:43:12----$IV,0$\n* Improved $LK,\"::/Demo/AcctExample/TOS/TOSHolySpirit.HC\"$.\n* Added cmp $LK,\"U0 Expression\",A=\"FF:::/Compiler/PrsExp.HC,U0 Expression\"$ warn.\n* Improved syntax highlighting.\n"
+  },
+  {
+   "id": "iv-503",
+   "file": "Doc/ChgLog.DD",
+   "start": 10,
+   "end": 52,
+   "view": "plain",
+   "text": "$IV,1$----03/14/17 00:14:39----$IV,0$\n* $BK,1$TempleOS version 5.03 Released$BK,0$\n* $LK,\"R\",A=\"MN:R\"$(\"pen_width\",\"thick\");\n\n$IV,1$----02/05/17 16:37:39----$IV,0$\n* Added $LK,\"::/Doc/BlkChain.DD\"$.\n\n$IV,1$----02/03/17 17:27:36----$IV,0$\n* Added multicore $LK,\"::/Adam/AMathODE.HC\"$.\n* Improved support for sub and super scripts.\n\n$IV,1$----01/31/17 10:22:10----$IV,0$\n* Added $LK,\"::/Demo/Graphics/LightTable.HC\"$.\n* Added $LK,\"TOS Linux Setup\",A=\"FF:::/Demo/AcctExample/TOS/TOSPolicies.DD,TOS Linux Setup\"$.\n\n$IV,1$----01/27/17 08:13:37----$IV,0$\n* Added $LK,\"DocLineRead\",A=\"MN:DocLineRead\"$() and $LK,\"DocLineWrite\",A=\"MN:DocLineWrite\"$().\n\n$IV,1$----01/25/17 20:44:17----$IV,0$\n* $LK,\"R\",A=\"MN:R\"$(\"DocLineNumGoto\",\"DocGoToLine\");\n* $LK,\"R\",A=\"MN:R\"$(\"Clipboard\",\"Clip\");\n* $LK,\"R\",A=\"MN:R\"$(\"AutoMountIDE\",\"MountIDEAuto\");\n* $LK,\"R\",A=\"MN:R\"$(\"ChgExt\",\"ExtChg\");\n* $LK,\"R\",A=\"MN:R\"$(\"DftExt\",\"ExtDft\");\n* $LK,\"R\",A=\"MN:R\"$(\"CurDir\",\"DirCur\");\n* $LK,\"R\",A=\"MN:R\"$(\"MkDir\",\"DirMk\");\n* $LK,\"R\",A=\"MN:R\"$(\"ChkDsk\",\"DskChk\");\n* $LK,\"R\",A=\"MN:R\"$(\"ChgDsk\",\"DskChg\");\n* $LK,\"R\",A=\"MN:R\"$(\"PrtDsk\",\"DskPrt\");\n* $LK,\"R\",A=\"MN:R\"$(\"RBlks\",\"BlkRead\");\n* $LK,\"R\",A=\"MN:R\"$(\"WBlks\",\"BlkWrite\");\n* $LK,\"R\",A=\"MN:R\"$(\"FRBlks\",\"FBlkRead\");\n* $LK,\"R\",A=\"MN:R\"$(\"FWBlks\",\"FBlkWrite\");\n* $LK,\"R\",A=\"MN:R\"$(\"Cluster\",\"Clus\");\n* $LK,\"R\",A=\"MN:R\"$(\"RClusters\",\"ClusRead\");\n* $LK,\"R\",A=\"MN:R\"$(\"WClusters\",\"ClusWrite\");\n\n\n$IV,1$----01/24/17 21:56:06----$IV,0$\n* Improved $LK,\"::/Apps/Psalmody/JukeBox.HC\"$\n* $LK,\"R\",A=\"MN:R\"$(\"TreeBranch\",\"Tree\");\n* Added $LK,\"DocTreeWrite\",A=\"MN:DocTreeWrite\"$() and $LK,\"DocTreeAppend\",A=\"MN:DocTreeAppend\"$().\n"
+  },
+  {
+   "id": "iv-post",
+   "file": "Doc/ChgLog.DD",
+   "start": 5,
+   "end": 9,
+   "view": "plain",
+   "text": "$IV,1$----03/21/17 03:11:37----$IV,0$\n\n$IV,1$----03/17/17 00:35:11----$IV,0$\n* Added toggle AutoSave $FG,2$<CTRL-SHIFT-s>$FG$.\n"
+  },
+  {
+   "id": "gl-terms",
+   "file": "Doc/Glossary.DD",
+   "start": 4,
+   "end": 159,
+   "view": "plain",
+   "text": "$ID,2$$FG,2$Abs$FG$\tAbsolute\n$FG,2$AC$FG$\tAutoComplete\n$FG,2$Acct$FG$\tAccount\n$FG,2$ACD$FG$\tAutoComplete Dictionary\n$FG,2$Addr$FG$\tAddress\n$FG,2$Alloc$FG$\tAllocate\n$FG,2$Alt$FG$\tAlternate\n$FG,2$AOT$FG$\tAhead-of-Time\n$FG,2$AP$FG$\tApplicationProcessor (Core1 - Core7)\n$FG,2$Arg$FG$\tArgument\n$FG,2$Asm$FG$\tAssemble, Assembler or Assembly\n$FG,2$Attr$FG$\tAttribute\n$FG,2$Aux$FG$\tAuxilliary\n$FG,2$BG$FG$\tBackround\n$FG,2$Bin$FG$\tBinary\n$FG,2$Blk$FG$\tBlock\n$FG,2$Bmp$FG$\tBitMap\n$FG,2$Bttn$FG$\tButton\n$FG,2$Buf$FG$\tBuffer\n$FG,2$Bwd$FG$\tBackward\n$FG,2$CB$FG$\tCall-Back, Code Block\n$FG,2$Cfg$FG$\tConfig\n$FG,2$Chg$FG$\tChange\n$FG,2$Chk$FG$\tCheck\n$FG,2$Clip$FG$\tClipboard\n$FG,2$Clus$FG$\tCluster\n$FG,2$Cmd$FG$\tCommand\n$FG,2$Cmp$FG$\tCompiler\n$FG,2$Cnt$FG$\tCount\n$FG,2$Const$FG$\tConsant\n$FG,2$Cont$FG$\tContinue\n$FG,2$Ctrl$FG$\tControl.  The ctrl key is indicated with \"$FG,2$^$FG$\" in documentation.\n$FG,2$Cur$FG$\tCurrent\n$FG,2$Cvt$FG$\tConvert\n$FG,2$Dbg$FG$\tDebug\n$FG,2$Dbl$FG$\tDouble\n$FG,2$DC$FG$\tDevice Context\n$FG,2$Del$FG$\tDelete\n$FG,2$Desc$FG$\tDescriptor, Description\n$FG,2$Dev$FG$\tDevice\n$FG,2$Dft$FG$\tDefault\n$FG,2$Dir$FG$\tDirectory, Direction\n$FG,2$Div$FG$\tDivide\n$FG,2$Doc$FG$\tDocument\n$FG,2$Drv$FG$\tDrive\n$FG,2$Dsk$FG$\tDisk\n$FG,2$Dst$FG$\tDestination\n$FG,2$Ed$FG$\tEdit, Editor\n$FG,2$Elem$FG$\tElement\n$FG,2$Equ$FG$\tEqual\n$FG,2$Evt$FG$\tEvent\n$FG,2$Exe$FG$\tExecute\n$FG,2$Ext$FG$\tExtern, Extended, Extract\n$FG,2$Feat$FG$\tFeature\n$FG,2$FG$FG$\tForeground\n$FG,2$Fmt$FG$\tFormat\n$FG,2$Fwd$FG$\tForward\n$FG,2$FPS$FG$\tFrames per Second, First Person Shooter\n$FG,2$fp_$FG$\tFunction ptr\n$FG,2$Fun$FG$\tFunction\n$FG,2$Gen$FG$\tGenerate\n$FG,2$Glbl$FG$\tGlobal\n$FG,2$Gr$FG$\tGraphic\n$FG,2$Hndlr$FG$\tHandler\n$FG,2$IDE$FG$\tIntegrated Drive Electronics, Integrated Development Environment\n$FG,2$Id$FG$\tIdentification\n$FG,2$Ident$FG$\tIdentifier, Identity, Identical\n$FG,2$IDT$FG$\tInterrupt Descriptor Table\n$FG,2$Idx$FG$\tIndex\n$FG,2$Init$FG$\tInitialize\n$FG,2$Ins$FG$\tInsert, Install\n$FG,2$Inst$FG$\tInstruction\n$FG,2$Int$FG$\tInterrupt, Integer\n$FG,2$Irq$FG$\tInterrupt (Request)\n$FG,2$JIT$FG$\tJust-in-Time\n$FG,2$Kbd$FG$\tKeyboard\n$FG,2$KD$FG$\tKeyboard Device\n$FG,2$Len$FG$\tLength\n$FG,2$Let$FG$\tLetter\n$FG,2$Lex$FG$\tLexical Analyser\n$FG,2$Loc$FG$\tLocation, Lines of Code\n$FG,2$Log$FG$\tLogarithm, Logical\n$FG,2$Lst$FG$\tList\n$FG,2$Man$FG$\tManual\n$FG,2$Mem$FG$\tMemory\n$FG,2$Mgd$FG$\tManaged\n$FG,2$Mgr$FG$\tManager\n$FG,2$Mid$FG$\tMiddle\n$FG,2$Mon$FG$\tMonth\n$FG,2$MP$FG$\tMultiProcessor\n$FG,2$Ms$FG$\tMouse\n$FG,2$Msg$FG$\tMessage\n$FG,2$Num$FG$\tNumber\n$FG,2$Obj$FG$\tObject\n$FG,2$Occ$FG$\tOccurrence\n$FG,2$ODE$FG$\tOrdinary Differential Equation\n$FG,2$Opt$FG$\tOption, Optimize\n$FG,2$Paren$FG$\tParenthesis\n$FG,2$Pix$FG$\tPixel\n$FG,2$Pkg$FG$\tPackage\n$FG,2$Poly$FG$\tPolygon\n$FG,2$Pos$FG$\tPosition\n$FG,2$Pow$FG$\tPower\n$FG,2$Prec$FG$\tPrecedence\n$FG,2$Prev$FG$\tPrevious\n$FG,2$Pri$FG$\tPrimary\n$FG,2$Prod$FG$\tProduct, Production\n$FG,2$Prof$FG$\tProfile, Profiler\n$FG,2$Prs$FG$\tParse, Parser\n$FG,2$Prt$FG$\tPartition\n$FG,2$FunSeg$FG$ Program Section\n$FG,2$Pt$FG$\tPoint\n$FG,2$Ptr$FG$\tPointer\n$FG,2$Que$FG$\tQueue\n$FG,2$Rand$FG$\tRandom\n$FG,2$Ref$FG$\tReference\n$FG,2$Reg$FG$\tRegister, Registry, Regular\n$FG,2$Rem$FG$\tRemove\n$FG,2$Rep$FG$\tReport, Repeat\n$FG,2$Res$FG$\tResult\n$FG,2$Rev$FG$\tReverse, Reversed\n$FG,2$Rqst$FG$\tRequest\n$FG,2$Rst$FG$\tReset\n$FG,2$Rot$FG$\tRotation\n$FG,2$Rx$FG$\tReceive\n$FG,2$Sched$FG$\tSceduler\n$FG,2$Scrn$FG$\tScreen\n$FG,2$Sec$FG$\tSecond, Secondary\n$FG,2$Sect$FG$\tSector\n$FG,2$Sel$FG$\tSelect, Selected\n$FG,2$Seq$FG$\tSequence\n$FG,2$Snd$FG$\tSound\n$FG,2$SP$FG$\tSingleProcessor\n$FG,2$Src$FG$\tSource\n$FG,2$Srv$FG$\tServant\n$FG,2$Stat$FG$\tStatus, Statistic\n$FG,2$Std$FG$\tStandard\n$FG,2$Stk$FG$\tStack\n$FG,2$Stmt$FG$\tStatement\n$FG,2$Str$FG$\tString\n$FG,2$Sym$FG$\tSymbol\n$FG,2$Sync$FG$\tSynchronization\n$FG,2$Sys$FG$\tSystem\n$FG,2$Tbl$FG$\tTable\n$FG,2$Term$FG$\tTerminal\n$FG,2$Tmp$FG$\tTemporary\n$FG,2$Tri$FG$\tTriangle\n$FG,2$Tx$FG$\tTransmit\n$FG,2$UAsm$FG$\tUnassemble\n$FG,2$Val$FG$\tValue\n$FG,2$Var$FG$\tVariable\n$FG,2$Vect$FG$\tVector\n$FG,2$Vis$FG$\tVisible\n$FG,2$Vol$FG$\tVolume\n$FG,2$Win$FG$\tWindow\n$FG,2$Wiz$FG$\tWizard"
+  },
+  {
+   "id": "demo-magic-pow",
+   "file": "Demo/MagicPairs.HC",
+   "start": 54,
+   "end": 54,
+   "view": "raw",
+   "text": "  I64 i,j,sqrt=Ceil(Sqrt(N)),cbrt=Ceil(N`(1/3.0)),sqrt_sqrt=Ceil(Sqrt(sqrt)),"
+  },
+  {
+   "id": "mo-2003",
+   "file": "Doc/MemOverview.DD",
+   "start": 54,
+   "end": 54,
+   "view": "plain",
+   "text": "In 2003, I wanted to make a no-paging ring-0-only 64-bit operating system for super speed with simplicity and full access.  With paging, every memory request requires 5 accesses -- it must access the address itself, 4K, 2Meg, 1Gig, and 512Gig page tables, but the CPU's translation look-aside buffer mostly removes the penalty for using paging.  So, I did not want to use paging, but long mode requires it.  I did the next best thing -- I identity-mapped everything and achieved the simplicity I was after with subtle performance boosts, not wasting time changing address maps.  And, I look forward to the day I command Intel to make an optimized no-paging long mode."
+  },
+  {
+   "id": "mo-2016",
+   "file": "Doc/MemOverview.DD",
+   "start": 58,
+   "end": 58,
+   "view": "plain",
+   "text": "In 2016, I came-up with an alternate idea.  I double mapped the lowest memory with an alias that was uncached.  Accessing the lowest 2Meg area directly was cached but the alias I created up at the top of address space was uncached.  See $LK,\"UncachedAliasAlloc\",A=\"MN:UncachedAliasAlloc\"$().  Unfortunately, I could no longer boast of the simplicity of identity mapping everything.  Since many of my users are familiar with A0000-BFFFF, it is actually pretty seriously unfortunate that they cannot use the easy-to-understand numbers of A0000-BFFFF, but must access the relocated alias location.  See $LK,\"text.vga_alias\",A=\"FF:::/Kernel/KMain.HC,text.vga_alias\"$.  I also no longer cause a fault when dereferencing NULL."
+  },
+  {
+   "id": "mo-1g",
+   "file": "Doc/MemOverview.DD",
+   "start": 60,
+   "end": 60,
+   "view": "plain",
+   "text": "Then, I switched to 1Gig page sizes.  For the lowest 4Gig, I set-up an alias up at the top of address space.  See $LK,\"UncachedAliasAlloc\",A=\"MN:UncachedAliasAlloc\"$().  Not all computers support 1Gig page tables, however, so I also support 2Meg."
+  },
+  {
+   "id": "log-radix",
+   "file": "Doc/ChgLog.DD",
+   "start": 200,
+   "end": 201,
+   "view": "plain",
+   "text": "$IV,1$----10/28/16 05:54:27----$IV,0$\n* Added $LK,\"::/Demo/RadixSort.HC\"$."
+  },
+  {
+   "id": "log-keepaway",
+   "file": "Doc/ChgLog.DD",
+   "start": 349,
+   "end": 350,
+   "view": "plain",
+   "text": "$IV,1$----06/24/16 14:15:13----$IV,0$\n* Added A.I. to $LK,\"::/Apps/KeepAway/KeepAway.HC\"$ and changed scoring."
+  },
+  {
+   "id": "gl-underscore",
+   "file": "Doc/Glossary.DD",
+   "start": 255,
+   "end": 256,
+   "view": "plain",
+   "text": "$FG,5$_ALL_CAPS$FG$\n  Asm routines which are $LK,\"HolyC\",A=\"FI:::/Doc/HolyC.DD\"$ callable must have a leading underscore."
+  },
+  {
+   "id": "dm-intro",
+   "file": "Doc/Demands.DD",
+   "start": 3,
+   "end": 3,
+   "view": "plain",
+   "text": "I, Terry Davis, am high priest of God's $FG,4$$TX,\"official third temple\",HTML=\"http://www.jewishvirtuallibrary.org/jsource/Judaism/The_Temple.html\"$$FG$, TempleOS.  TempleOS is an operating system for IBM PC x86_64 desktops that will always dual boot along-side Windows or Linux.  I am in charge of the core 100,000 lines of TempleOS code and I do continual offerings to keep God entertained.  I have divine authority to command any company in the computer industry to do anything that I deem necessary to make God's temple more beautiful, glorious and perfect. I have oversight authority similar to a building inspector or a person enforcing the Americans with Disability Act -- I make commands, God signs-off with a miraculous authentication from an oracle, and Intel, Microsoft or VMware obeys."
+  },
+  {
+   "id": "dm-redsea",
+   "file": "Doc/Demands.DD",
+   "start": 7,
+   "end": 7,
+   "view": "plain",
+   "text": "* Windows, Linux and VMware (because of mounted drives) must support $LK,\"RedSea\",A=\"FI:::/Doc/RedSea.DD\"$ file system when mounting partition, so I can get rid of 1,000 lines of redundant, blemished code -- FAT32.  God's temple must be perfect.  Redundant code for multiple file systems is bad and imperfect.  For this operating system, we want low line count.  More than one driver for the same type of device is also bad."
+  }
+ ]
+}

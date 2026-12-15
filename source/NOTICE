@@ -1,0 +1,4 @@
+This folder is a copy of the TempleOS V5.03 source: the Doc, Demo, Apps, Compiler, Kernel and Adam folders (text and code files only) and ReadMe.TXT.
+TempleOS was written by Terry A. Davis and released by him into the public domain; Doc/Credits.DD and Doc/Charter.DD say so.
+Files are byte for byte as in the upstream copy, so line numbers match the originals. MANIFEST.json lists the SHA-256 of every file
+and the upstream revision. Nothing in this folder is edited; scripts/check-source.py fails if any file differs from its manifest entry.
