@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Try HolyC in your browser</title>
+<meta name="description" content="Run short HolyC programs in your browser with a small strict-mode interpreter for a subset of the language. Nothing is sent anywhere.">
+<meta property="og:title" content="Try HolyC in your browser"><meta property="og:description" content="Run short HolyC programs in your browser with a small strict-mode interpreter for a subset of the language. Nothing is sent anywhere."><meta property="og:type" content="website"><meta property="og:site_name" content="HolyC and TempleOS"><meta property="og:image" content="https://holyc.shadw.app/social.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://holyc.shadw.app/social.png">
+<meta property="og:url" content="https://holyc.shadw.app/playground"><link rel="canonical" href="https://holyc.shadw.app/playground">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="mast">
+  <a class="brand" href="index.html"><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>HolyC</a>
+  <nav class="mainnav" aria-label="Pages"><a href="holyc.html">HolyC</a><a href="lessons.html">Lessons</a><a href="code.html">Real code</a><a href="templeos.html">System</a><a href="versions.html">Versions</a><a href="vs-c.html">vs C</a><a href="glossary.html">Glossary</a><a href="terry.html">Terry</a><a href="corrections.html">Corrections</a><a href="playground.html" aria-current="page">Try it</a><a href="resources.html">About</a></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Pages (menu)"><a href="index.html">Home</a><a href="holyc.html">HolyC</a><a href="lessons.html">Lessons</a><a href="code.html">Real code</a><a href="templeos.html">System</a><a href="versions.html">Versions</a><a href="vs-c.html">vs C</a><a href="glossary.html">Glossary</a><a href="terry.html">Terry</a><a href="corrections.html">Corrections</a><a href="playground.html" aria-current="page">Try it</a><a href="resources.html">About</a></nav></details>
+</header>
+<main id="main">
+<section class="page-head" data-bar="Try it"><p class="kicker">Try it</p><h1>Run HolyC</h1><p class="lede">Type a program and run it. This is a small interpreter written for this site, covering a subset of HolyC. It is not TempleOS, and nothing you type leaves your browser.</p></section>
+<section aria-labelledby="h-play">
+  <h2 id="h-play" class="sr">Playground</h2>
+  <div class="js-only" id="examples" hidden><p class="small">Start from an example:</p><div class="chips"><button type="button" class="chip ex" data-code="&quot;Hello, world!\n&quot;;">Hello</button><button type="button" class="chip ex" data-code="I64 n = 42;
+F64 x = 2.5;
+U8 c = &#x27;A&#x27;;
+&quot;%d %.1f %c\n&quot;, n, x, c;">Types</button><button type="button" class="chip ex" data-code="I64 big = 300;
+&quot;%d %d\n&quot;, big(U8), 200(I8);">Cast</button><button type="button" class="chip ex" data-code="I64 Add(I64 a, I64 b = 10)
+{
+  return a + b;
+}
+&quot;%d %d\n&quot;, Add(1), Add(1, 2);">Functions</button><button type="button" class="chip ex" data-code="I64 i, sum = 0;
+for (i = 1; i &lt;= 100; i++)
+  sum += i;
+&quot;%d\n&quot;, sum;">Loops</button><button type="button" class="chip ex" data-code="I64 a[5] = {5, 3, 1, 4, 2};
+I64 i, j, t;
+for (i = 0; i &lt; 4; i++)
+  for (j = 0; j &lt; 4 - i; j++)
+    if (a[j] &gt; a[j + 1]) {
+      t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+    }
+for (i = 0; i &lt; 5; i++)
+  &quot;%d &quot;, a[i];
+&quot;\n&quot;;">Arrays</button><button type="button" class="chip ex" data-code="class Point
+{
+  I64 x;
+  I64 y;
+};
+
+Point p;
+p.x = 3;
+p.y = 4;
+&quot;%d\n&quot;, p.x * p.x + p.y * p.y;">Classes</button><button type="button" class="chip ex" data-code="Bool IsPrime(I64 n)
+{
+  I64 d;
+  if (n &lt; 2) return FALSE;
+  for (d = 2; d * d &lt;= n; d++)
+    if (n % d == 0) return FALSE;
+  return TRUE;
+}
+
+I64 n;
+for (n = 2; n &lt;= 50; n++)
+  if (IsPrime(n))
+    &quot;%d &quot;, n;
+&quot;\n&quot;;">Primes</button></div></div>
+  <form id="play-form" class="pform js-only" hidden>
+    <label class="f" for="src"><span class="label">HolyC program</span></label>
+    <textarea id="src" name="src" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="6000">&quot;Hello, world!\n&quot;;</textarea>
+    <div class="row"><button class="btn" type="submit">Run</button><span class="hint">Ctrl or Cmd + Enter also runs it</span></div>
+  </form>
+  <div id="result" class="result" role="status" aria-live="polite"></div>
+  <noscript><p class="note">The playground needs JavaScript, which runs it entirely in your browser. The <a href="lessons.html">lessons</a> show every example with its output.</p></noscript>
+</section>
+<section class="two" aria-labelledby="h-sup">
+  <div><h2 id="h-sup" class="sech">What it supports</h2>
+  <ul class="plain"><li>Types U0, Bool, I8 to I64, U8 to U64 and F64, with wrap-around at each size.</li><li>String statements, <code>"" fmt, ...;</code> and Print with %d %u %x %X %c %s %f (use %.2f and the like for floats) and %%.</li><li>Character constants of up to eight characters, alone as a statement, which print.</li><li>Functions with default and skipped arguments, calls without parentheses, recursion.</li><li>if, else, for, while, do while, switch (also a case with no number, a range <code>4...7</code>, and <code>start:</code>/<code>end:</code> sub-switch), break, return.</li><li>HolyC's own operator precedence, the power operator <code>`</code>, <code>^^</code>, chained comparisons like <code>13&lt;=age&lt;20</code>, and postfix casts <code>x(U8)</code>.</li><li>Sub-integer access such as <code>i.u16[1]</code>; arrays of numbers, U8 * strings, simple classes, #define of one value.</li></ul></div>
+  <div><h2 class="sech">What it does not</h2>
+  <ul class="plain"><li>It refuses what HolyC does not allow: a prefix cast <code>(U8)x</code>, <code>continue</code>, and <code>?:</code>, each with a message that names the documentation line.</li><li>Pointers other than U8 * strings, memory allocation, asm, try and catch, goto, the file system, graphics, sound and the rest of TempleOS.</li><li>The $ document-format escape: a dollar sign prints as it is.</li><li>Variable-width semantics: it narrows a value to its declared size on every store, while TempleOS extends values to 64 bits when accessed (Doc/HolyC.DD lines 248-267).</li><li>Anything that depends on TempleOS itself. For that you need the real system.</li></ul>
+  <p class="small">Limits: programs of up to 6,000 characters, about 3 million steps, 8,000 characters of output, 1,000,000 array cells in total, and recursion 400 deep.</p>
+  <p class="small">The interpreter is checked against real C programs compiled with gcc, and against lines of the TempleOS documentation (<code>scripts/check-holyc.js</code>). It is not checked against TempleOS.</p></div>
+</section>
+<nav class="stepnav" aria-label="Previous and next"><a class="prev" href="corrections.html"><span>Previous</span>Corrections</a><a class="next" href="resources.html"><span>Next</span>About and checks</a></nav></main>
+<footer class="foot">
+  <nav class="footnav" aria-label="Pages"><a href="index.html">Home</a><a href="holyc.html">HolyC</a><a href="lessons.html">Lessons</a><a href="code.html">Real code</a><a href="templeos.html">System</a><a href="versions.html">Versions</a><a href="vs-c.html">vs C</a><a href="glossary.html">Glossary</a><a href="terry.html">Terry</a><a href="corrections.html">Corrections</a><a href="playground.html">Try it</a><a href="resources.html">About</a></nav>
+  <p><strong>Grounded in the TempleOS source.</strong> Quoted lines are copied from the public-domain TempleOS V5.03 source kept in this repository, with their file and line numbers, and a checker re-finds each one. A fact marked <em>Sourced</em> cites such lines; the rest are marked <em>Reported</em> or <em>Uncertain</em>. Examples run in a small interpreter written for this site, a subset of HolyC; nothing here has been run on TempleOS.</p>
+  <p class="small">An independent fan and study site, not affiliated with Terry Davis's estate or any HolyC project. Code and text are MIT-licensed; the TempleOS source copy is public domain. Nothing on this site loads from another domain.</p>
+</footer>
+<script src="holyc-core.js"></script><script src="playground.js"></script>
+</body>
+</html>

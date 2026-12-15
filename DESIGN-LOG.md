@@ -1,6 +1,87 @@
-# DESIGN-LOG: HolyC and TempleOS (new site)
+# DESIGN-LOG: HolyC and TempleOS
 
-**Run.** DADA, Adaptive mode, Full run type (the repository was empty: no commits, so there was nothing to preserve and no legacy branch to save), **bounded to one panel round**. The landing is designed as a poster from the start, applying the lesson of the two earlier "C" grades (Prometheus Stack, Learn Bash): a first screen that is correct but forgettable is a miss. Look: a new design pack, `vga-sixteen` (SolutionsAsService/dada-changes, `skills/dada/designpacks/`).
+## Revamp 2.0
+
+**Run.** DADA skill, Full run, makeover type (function, data and hooks that worked stay working), Adaptive mode, cost `lean`. Branch `revamp-2` off `main`, local only, nothing pushed. Tools used: the shell (Python, Node, gcc, headless Chrome), file tools, and the skill's `check_floor.py` and `measure.py`. **No sub-agent tool was available, so no critic panel could be seated. This run is INCOMPLETE under the skill's stop conditions** (see Panel Report). No verdict from any seat is claimed.
+
+### Traversal Plan
+
+Brief: ground the site in the real TempleOS V5.03 source on this machine, prove it with a checker, correct 1.0 where the files contradict it, rebuild as a multi-page Shadw/Vercel static site. Why multi-page: eleven topics, each with its own evidence. Palette: the topic's own colour system, the 16 VGA colours; names, order and values are read from `Kernel/KernelA.HH`, `Kernel/KDefine.HC` and `Adam/Gr/GrPalette.HC` and compared by the checker. Look: the 1.0 `vga-sixteen` identity (bezelled blue screen, hard edges) carried over, because it already was the topic's own look.
+
+Pages (every one in scope of the Mobile Floor): Home, HolyC, Lessons, Real code, System, Versions, HolyC vs C, Glossary, Terry A. Davis, Corrections since 1.0, Try it, About.
+
+First screen: one poster graphic, a TempleOS screen with a logo cell and one tile per page. Each tile holds a small glyph drawn from its own page's data (a square per language rule, a bar per lesson, a cell per `Demo/` file with the toured ones lit, bars for lines of code, a tick per release, a pair of cells per C comparison, a cell per glossary term, a column per fact by mark, a cell per correction by kind) and a figure computed from the source.
+
+**Frontier** (end of run):
+
+| Candidate | State |
+|---|---|
+| Restructure to `site/`, `_src/`, deploy files and a failing config check | TAKEN |
+| Vendor the source, pin excerpts, checker with negative test | TAKEN |
+| Strict mode in the interpreter, from the documented rules | TAKEN |
+| Rebuild the pages from the sourced data, corrections page | TAKEN |
+| Landing poster, measured at both viewports | TAKEN |
+| Critic panel on the revamped site (suggested seats: crit_evid_tufte, crit_formal_arnheim, crit_craft_bringhurst, plus one sensitivity seat for the Davis page) | OPEN: needs a runner with sub-agents; resume at Step 2 with cost `lean` |
+| Model the 64-bit value extension of `Doc/HolyC.DD` 248-267 in the interpreter | OPEN: documented on the Try it page, not modelled |
+| Run the three tour programs in a real browser by clicking Run | OPEN: the run is re-checked in Node (`run_examples.js`), the button script `live.js` was not clicked in a browser |
+| Check the external links on About | OPEN: not checked from the build environment |
+| Screenshots of the other pages in dark mode and print | OPEN: the colour-scheme and print rules are carried from 1.0, the new components were looked at in the light scheme only (headless Chrome default) |
+
+### Decision Records
+
+- **DR1 Source copy, not a download.** `source/tree/` holds 615 files (Doc, Demo, Apps, Compiler, Kernel, Adam, text and code only), byte for byte, with `MANIFEST.json` (SHA-256 each). Line numbers are the originals. Reason: the checker must be able to re-find a line; a link to a moving upstream cannot be checked.
+- **DR2 Pinned excerpts, one quoting path.** A quotation is never typed. `_src/data/excerpts.json` holds `{id, file, start, end, view, text}`; the build prints a `figure.srcx` whose lines the checker re-derives from the file. DolDoc `.DD` files are shown with formatting commands removed (`_src/doldoc.py`), the view is declared on the figure, and the rule is shared by build and checker.
+- **DR3 Tiers.** "Firm" is retired: it meant "remembered", and nothing was checked. Now Sourced (a cited file says so), Reported, Uncertain. A Sourced fact with no citation fails the build.
+- **DR4 Strict mode.** The real source showed that 1.0 taught C where HolyC differs (prefix casts, `continue`, `?:`, C precedence). The interpreter gained a strict mode (postfix casts, no `continue`, no `?:`, the compiler's own precedence table, chained comparisons, null `case:`, case ranges, `start:`/`end:` sub-switch, sub-integer access, multi-character constants, `"" fmt,args;`). Lenient mode is unchanged, so the 1.0 gcc comparisons still pass. Lessons, tour and playground use strict mode.
+- **DR5 Landing.** The first screen is a poster, not a hero with a headline. On a phone the tile descriptions drop to screen readers only and the logo shrinks, so the whole poster fits (measured below). The full descriptions are on desktop. Alternative scrapped: a two-column phone layout (six rows, over the fold).
+- **DR6 Davis page.** Kept short and careful. Offensive remarks are not repeated. Address and telephone number in `Doc/AboutTempleOS.DD` are not copied. The saying "an idiot admires complexity ..." is searched for in every source file, not found, and shown as Uncertain with the nearest real text; the checker re-searches for it. Birth and death dates are Reported (no file gives them). Davis's own account of his education is Sourced (his About Me file).
+- **DR7 Honesty about 64-bit extension.** `Doc/HolyC.DD` 248-267 says values are extended to 64 bits when accessed. The interpreter narrows on every store. Recorded as an open correction and on the Try it page, not hidden.
+- **DR8 Deploy.** Shadw/Vercel files as briefed; `_src/build.py` fails when any is missing or disagrees (verified by altering `fluid.json`: the build refused with a message naming the route shape).
+
+### Panel Report
+
+**No panel was seated.** The environment gave no sub-agent tool, so the skill's seat files were not used and no critic was run. Nothing in this log is a critic's verdict. The decisions above were checked by measurement only (below), which does not substitute for review: the run is incomplete, and the resume point is the Frontier row "Critic panel". The archived 1.0 panel verdicts remain in `panel/R1/` and apply to 1.0, not to this release.
+
+### Anchor Ledger
+
+Self-assessed by the author, with no panel behind it. KEEP rows name an objection that was weighed by the author, not a critic.
+
+| Anchor | Role | Status | Evidence | Note |
+|---|---|---|---|---|
+| Figures computed from the data (Tufte) | landing tiles, system bars, timeline | KEEP | `check-figures.py` recounts 21 distinct figures | tile glyphs encode the same data, not decoration |
+| First screen complete (skill rule) | landing | KEEP | bottom edge measured, below | phone version drops tile descriptions |
+| VGA 16 palette | colour | KEEP | build palette check; checker compares source values | |
+| Marks never by colour alone | tiers | KEEP | solid / dashed / dotted rule plus word | |
+| One identity carried down (blue screen header on inner pages) | pages | KEEP from 1.0 | looked at in screenshots | |
+| Plain-language explanation next to each quoted line | Real code | ADAPT | rewritten per program | wants a reader test |
+| 1.0 "Firm" mark | tiers | SCRAP | replaced by Sourced | |
+| 1.0 C-style lessons | lessons | SCRAP | corrected to HolyC | |
+
+### Measured (final state, after the last edit)
+
+- `node scripts/check-holyc.js`: ok. 36 programs (31 compared with gcc-compiled C), 27 bad programs refused, 400 fuzzed programs never threw, 15 strict-mode documented-behaviour checks, 13 HolyC-vs-C pairs against gcc.
+- `node scripts/run_examples.js --check`: ok, 48 examples match a fresh run.
+- `python3 _src/build.py` and `--check`: ok; the stylesheet uses 16 colour values, all from the 16; deploy files agree.
+- `python3 scripts/check-source.py --negative`: ok. 615 manifest files; 173 excerpts equal their source lines; 298 printed excerpts (158 distinct) re-found verbatim on the pages; 3 run programs are whole real files; 156 glossary rows; palette names, order and values equal the kernel's; 218 citations resolve; "idiot" and "admires" appear in no source file. Negative test: a word changed on a page, a pinned excerpt altered, and one byte of a source file changed each failed as required; the restored copy passed.
+- `python3 scripts/check-figures.py`: ok, 30 printed figures, 21 distinct, 11 tiles for 11 pages.
+- Mobile Floor, `check_floor.py --web site --page P --json`, at 360, 390 and 430: 0 failed on all 12 pages (index, holyc, lessons, code, templeos, versions, vs-c, glossary, terry, corrections, playground, resources). Before fixes it failed three pages' text size and five pages' touch targets (one-line excerpt boxes of 41-42px, 13px source labels, a 14px lead); fixed in `styles.css`, then re-run.
+- Landing first screen, `measure.py` on `site/index.html`: at 1280 x 800 the poster's bottom edge is at 733px (fold 800); at 375 x 812 it is at 692px (fold 812). No sideways scroll (scrollWidth equals clientWidth in both).
+- Screenshots looked at (read as images): home at 1280 and 375, Real code at 1280 and 375, HolyC at 1280, System at 1280, Versions at 1280, HolyC vs C at 1280, Terry at 1280, Glossary at 375, and the social card. Seen and fixed: phone tiles had lost their numbers (selector too wide), "Corrections" broke mid-word on a phone tile (tile label now "Fixes since 1.0"), a stray grey frame around tour sections, version marks touching dates. Not looked at: Lessons, Corrections, Try it and About as images (floor-measured only); dark scheme and print for the new components.
+- Credit: every commit is authored and committed as SolutionsAsService; no AI trailer.
+
+### Compliance Check
+
+- Mode, run type, cost stated: yes (Adaptive, Full/makeover, `lean`).
+- Traversal Plan with Frontier, Decision Records, Anchor Ledger: yes. Panel Report: written, but states that no panel was seated.
+- Panel seated: NO (no sub-agent tool). Skipped by necessity: Step 2 panel rounds, S3 convergence, ledger import (`import_log.py`, `rate_seats.py`; the dada repository was not used to record this run).
+- First-screen rule: measured at both viewports.
+- Mobile Floor: measured on every page, all pass; states reachable on a phone beyond the closed menu (opened menu, opened source details) were not separately measured.
+- No AI or tool credit in the repository; the owner-evaluation section of the 1.0 log was removed.
+- Stop conditions: NOT MET (no panel). The run is incomplete; resume at the Frontier row "Critic panel".
+
+## Release 1.0 log (archived; superseded by Revamp 2.0 above)
+
+**Run.** DADA, Adaptive mode, Full run type (the repository was empty: no commits, so there was nothing to preserve and no legacy branch to save), **bounded to one panel round**. The landing was designed as a poster from the start. Look: a new design pack, `vga-sixteen` (SolutionsAsService/dada-changes, `skills/dada/designpacks/`).
 
 ## R0. Brief and constraints
 Brief: a site covering HolyC examples, TempleOS and Terry A. Davis, from scratch. Constraints found while working:
@@ -46,6 +127,3 @@ S1 not met (no R2). S2 not met (round 1's changes were judged by measurement and
 - The interpreter uses C operator precedence, prints `$` literally, and does not handle signed against unsigned comparison or `%d` of a U64 above 2^63; these are documented on the playground page.
 - Not shown on a real phone (the Run button with the keyboard open, iOS zoom on the textarea).
 - No inclusion seat.
-
-## Owner grade and revision (2026-11-09)
-Owner grade: **A-**, with a request to soften the language about Davis and to let readers judge for themselves from his own words instead of from description. Done: the Davis page is shorter and gentler (no characterisation of his statements; offensive remarks are acknowledged in one neutral sentence and not repeated), and a new "In his own words" section holds two short quotes (`data/quotes.json`), each marked. Both were written from memory with no web access, so the wording is unverified; one is marked Uncertain and the page says to check the originals. Offensive remarks are deliberately not quoted here; the resources page points to the sourced accounts. If the owner wants those quoted verbatim, that needs sourced text and a decision.
